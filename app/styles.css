@@ -1638,27 +1638,21 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
   text-decoration: none;
   color: inherit;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: rgb(255 249 243 / .52);
+  -webkit-tap-highlight-color: transparent;
   transition: background-color 155ms ease, transform 155ms ease;
 }
-@media (hover: hover) and (pointer: fine) {
+/* A mouse in a narrow desktop window still gets the mobile itinerary. */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   .schedule-intro .schedule-link:hover {
     background-color: var(--schedule-wash);
     transform: scale(.985);
   }
 }
-.schedule-intro .schedule-link:focus-visible {
-  background-color: var(--schedule-wash);
-  outline-offset: 2px;
-}
-#details:has(#tilak:target) .schedule-link[href="#tilak"],
-#details:has(#haldi:target) .schedule-link[href="#haldi"],
-#details:has(#mehndi:target) .schedule-link[href="#mehndi"],
-#details:has(#wedding:target) .schedule-link[href="#wedding"],
+.schedule-intro .schedule-link:focus-visible { outline-offset: 2px; }
 .schedule-intro .schedule-link:active {
   background-color: var(--schedule-pressed);
+  transform: scale(.965);
 }
-.schedule-intro .schedule-link:active { transform: scale(.965); }
 .schedule-event-name {
   padding: .04em .12em 0;
   font: 400 clamp(1.65rem, 5.8vw, 2.35rem)/1.08 var(--script);

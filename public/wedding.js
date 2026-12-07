@@ -433,7 +433,8 @@ if (!musicPausedByGuest) {
   for (const type of musicGestures) {
     document.addEventListener(type, startMusicOnGesture, { capture: true, passive: true });
   }
-  if (!explicitlySlow()) startMusic();
+  // Try as soon as the page initializes. If autoplay is denied, keep the first-tap fallback.
+  startMusic();
 }
 
 function createStoryFireworks(canvas) {

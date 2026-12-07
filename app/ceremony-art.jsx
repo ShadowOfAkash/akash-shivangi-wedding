@@ -26,6 +26,7 @@ export default function CeremonyArt({ kind }) {
   return (
     <div className="ceremony-art">
       <picture className="ceremony-photo">
+        <source media="(max-width: 600px) and (max-aspect-ratio: 1/1)" srcSet={`/assets/meadow/${portrait}-mobile.webp`} />
         <source media="(max-aspect-ratio: 1/1)" srcSet={`/assets/meadow/${portrait}.webp`} />
         <img src={`/assets/meadow/${wide}.webp`} width={width} height={height} alt={alt} loading="lazy" decoding="async" />
       </picture>

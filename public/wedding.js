@@ -5,6 +5,20 @@ const poster = stage.querySelector(".mandap-scene");
 const portraitLayout = window.matchMedia("(max-aspect-ratio: 4/5)");
 const fullScreenSlides = window.matchMedia("(max-width: 767px), (pointer: coarse) and (max-width: 960px) and (orientation: landscape)");
 const connection = navigator.connection;
+const explicitlySlow = () => !!connection?.saveData ||
+  ["slow-2g", "2g", "3g"].includes(connection?.effectiveType) ||
+  (connection?.downlink > 0 && connection.downlink < 1.6);
+
+function canLoadHeroFilm() {
+  if (explicitlySlow() || !poster.complete || !poster.naturalWidth) return false;
+  // Safari does not expose connection quality. Use a cold poster transfer as a hint.
+  if (!connection?.effectiveType) {
+    const timing = performance.getEntriesByName(poster.currentSrc).at(-1);
+    const seconds = (timing?.responseEnd - timing?.responseStart) / 1000;
+    if (timing?.transferSize > 0 && seconds > .35 && timing.encodedBodySize * 8 / seconds < 650_000) return false;
+  }
+  return true;
+}
 const skyWash = stage.querySelector(".sky-wash");
 const arrivalShade = stage.querySelector(".arrival-shade");
 const clouds = stage.querySelector(".clouds");
@@ -27,7 +41,6 @@ if ("IntersectionObserver" in window) {
       const showing = entry.isIntersecting && entry.intersectionRatio >= .13;
       entry.target.toggleAttribute("data-florals-paused", !showing);
       if (showing) entry.target.setAttribute("data-ceremony-entered", "");
-      if (!entry.isIntersecting) entry.target.removeAttribute("data-ceremony-entered");
     }
   }, { threshold: [0, .13] });
   for (const { section, panel } of photoScenes) {
@@ -43,6 +56,10 @@ const sceneLayers = [
 let frame = 0;
 let filmProgress = 0;
 let navigationHeight = 0;
+let lastFilmSeek = -Infinity;
+let filmSeekTimer = 0;
+let heroVisible = false;
+let lastHeroProgress = -1;
 
 function finishPosterLoad() {
   if (!motionPreference.matches) scheduleRender();
@@ -70,38 +87,43 @@ function pinnedProgress(bounds, panelHeight, top = 0) {
   return travel > 0 ? clamp((top - bounds.top) / travel) : 0;
 }
 
-function renderPhotoScenes(viewportHeight) {
+function readPhotoScenes(viewportHeight) {
+  return photoScenes.map(({ section, panel }) => {
+    const bounds = section.getBoundingClientRect();
+    if (bounds.bottom <= 0 || bounds.top >= viewportHeight) return { panel };
+    return { bounds, panel, panelHeight: panel.offsetHeight,
+      panelBottom: panel === storyPanel ? panel.getBoundingClientRect().bottom : 0 };
+  });
+}
+
+function renderPhotoScenes(scenes, viewportHeight) {
   const dockTop = fullScreenSlides.matches ? 0 : navigationHeight;
   const availableHeight = Math.max(1, viewportHeight - dockTop);
-  for (const { section, panel } of photoScenes) {
-    const bounds = section.getBoundingClientRect();
-    if (bounds.bottom <= 0 || bounds.top >= viewportHeight) {
-      if (panel === storyPanel) {
+  for (const { bounds, panel, panelHeight, panelBottom } of scenes) {
+    if (!bounds) {
+      if (panel === storyPanel && panel.hasAttribute("data-date-reveal")) {
         panel.removeAttribute("data-date-reveal");
         storyFireworks.show(false);
       }
       continue;
     }
-    const panelHeight = panel.offsetHeight;
-    const reveal = ease(0.18, 0.86, 1 - (bounds.top - dockTop) / availableHeight);
     const progress = pinnedProgress(bounds, panelHeight, dockTop);
     const drift = bounds.height > panelHeight + 1 ? 1 - 2 * progress :
       Math.max(-1, Math.min(1, (bounds.top - dockTop) / availableHeight));
 
-    panel.style.setProperty("--scene-opacity", reveal);
-    panel.style.setProperty("--scene-lift", `${18 * (1 - reveal)}px`);
-    panel.style.setProperty("--scene-drift", `${panelHeight * 0.03 * drift}px`);
-    if (section.classList.contains("event-scene")) {
+    if (panel !== storyPanel) {
       panel.style.setProperty("--ceremony-shift", `${panelHeight * 0.065 * drift}px`);
+      continue;
     }
-    if (section.id === "story") {
-      const namesIn = ease(0.32, 0.88, 1 - (bounds.top - dockTop) / availableHeight);
-      const namesOut = ease(0.34, 0.58, progress);
-      panel.style.setProperty("--story-names-alpha", namesIn * (1 - namesOut));
-      panel.style.setProperty("--story-names-shift", `${16 * (1 - namesIn) - 28 * namesOut}px`);
-      panel.style.setProperty("--story-date-rise", ease(0.61, 0.94, progress));
-      panel.style.setProperty("--story-date-alpha", ease(0.64, 0.80, progress));
-      const dateVisible = progress >= .69 && panel.getBoundingClientRect().bottom > viewportHeight * .53;
+    const namesIn = ease(0.32, 0.88, 1 - (bounds.top - dockTop) / availableHeight);
+    const namesOut = ease(0.34, 0.58, progress);
+    panel.style.setProperty("--scene-drift", `${panelHeight * 0.03 * drift}px`);
+    panel.style.setProperty("--story-names-alpha", namesIn * (1 - namesOut));
+    panel.style.setProperty("--story-names-shift", `${16 * (1 - namesIn) - 28 * namesOut}px`);
+    panel.style.setProperty("--story-date-rise", ease(0.61, 0.94, progress));
+    panel.style.setProperty("--story-date-alpha", ease(0.64, 0.80, progress));
+    const dateVisible = progress >= .69 && panelBottom > viewportHeight * .53;
+    if (panel.hasAttribute("data-date-reveal") !== dateVisible) {
       panel.toggleAttribute("data-date-reveal", dateVisible);
       storyFireworks.show(dateVisible);
     }
@@ -109,19 +131,30 @@ function renderPhotoScenes(viewportHeight) {
 }
 
 function seekFilm() {
-  if (motionPreference.matches || !Number.isFinite(film.duration) || film.seeking) return;
-
+  if (!heroVisible || !filmProgress || !film.hasAttribute("src") ||
+      motionPreference.matches || !Number.isFinite(film.duration) || film.seeking) return;
+  const now = performance.now();
+  const interval = fullScreenSlides.matches ? 100 : 66;
+  const frameStep = fullScreenSlides.matches ? 1 / 12 : 1 / 18;
   const lastFrame = Math.max(0, film.duration - 1 / 24);
-  const time = filmProgress * lastFrame;
-  if (Math.abs(film.currentTime - time) >= 1 / 60) {
-    film.currentTime = time;
-  } else if (filmProgress > 0 && film.readyState >= 2) {
-    film.setAttribute("data-frame-ready", "");
+  const time = Math.min(lastFrame, Math.round(filmProgress * lastFrame / frameStep) * frameStep);
+  if (Math.abs(film.currentTime - time) < 1 / 60) {
+    if (film.readyState >= 2) film.setAttribute("data-frame-ready", "");
+    return;
   }
+  if (now - lastFilmSeek < interval) {
+    if (!filmSeekTimer) filmSeekTimer = window.setTimeout(() => {
+      filmSeekTimer = 0;
+      seekFilm();
+    }, interval - (now - lastFilmSeek));
+    return;
+  }
+  lastFilmSeek = now;
+  film.currentTime = time;
 }
 
 function showDecodedFrame() {
-  film.toggleAttribute("data-frame-ready", filmProgress > 0 && film.readyState >= 2);
+  if (heroVisible && filmProgress > 0 && film.readyState >= 2) film.setAttribute("data-frame-ready", "");
   seekFilm();
 }
 
@@ -129,12 +162,18 @@ function render() {
   frame = 0;
   const viewportHeight = window.innerHeight;
   const bounds = journey.getBoundingClientRect();
-  masthead.toggleAttribute("data-over-content", window.scrollY > 12);
-  if (motionPreference.matches) return;
-  renderPhotoScenes(viewportHeight);
-  if (bounds.bottom <= 0 || bounds.top >= viewportHeight) return;
+  const animate = !motionPreference.matches;
+  heroVisible = animate && bounds.bottom > 0 && bounds.top < viewportHeight;
+  // Batch layout reads before changing inline styles.
+  const stageHeight = heroVisible ? stage.offsetHeight : 0;
+  const photoBounds = animate ? readPhotoScenes(viewportHeight) : [];
+  const overContent = window.scrollY > 12;
+  if (masthead.hasAttribute("data-over-content") !== overContent) masthead.toggleAttribute("data-over-content", overContent);
+  if (!animate) return;
+  renderPhotoScenes(photoBounds, viewportHeight);
+  if (!heroVisible) return;
 
-  const progress = pinnedProgress(bounds, stage.offsetHeight);
+  const progress = pinnedProgress(bounds, stageHeight);
   const arrivalTime = ease(0.82, 1, progress);
   const titleFade = ease(0.015, 0.13, progress);
   const messageReveal = ease(0.12, 0.23, progress);
@@ -143,10 +182,11 @@ function render() {
   const messageOpacity = messageReveal * (1 - messageFade);
 
   filmProgress = clamp((progress - 0.025) / 0.975);
-  stage.style.setProperty("--slide-shift", Math.min(progress * 5, 1));
+  if (progress >= .035 && fullScreenSlides.matches && !connection?.saveData && !stage.hasAttribute("data-hero-depth")) {
+    stage.setAttribute("data-hero-depth", "");
+  }
   const source = portraitLayout.matches ? "/assets/mandap-portrait.mp4" : "/assets/mandap-wide.mp4";
-  if (film.getAttribute("src") !== source && poster.complete &&
-      !connection?.saveData && !["slow-2g", "2g"].includes(connection?.effectiveType)) {
+  if (progress >= .10 && film.getAttribute("src") !== source && canLoadHeroFilm()) {
     film.removeAttribute("data-frame-ready");
     film.preload = "auto";
     film.src = source;
@@ -154,6 +194,9 @@ function render() {
   }
   if (!filmProgress) film.removeAttribute("data-frame-ready");
   seekFilm();
+  if (lastHeroProgress === progress) return;
+  lastHeroProgress = progress;
+  stage.style.setProperty("--slide-shift", Math.min(progress * 5, 1));
   skyWash.style.opacity = 1 - messageFade;
   arrivalShade.style.opacity = arrivalTime;
 
@@ -194,6 +237,10 @@ function updateMotionPreference() {
     film.removeEventListener("loadeddata", showDecodedFrame);
     film.removeEventListener("seeked", showDecodedFrame);
     stage.style.removeProperty("--slide-shift");
+    stage.removeAttribute("data-hero-depth");
+    lastHeroProgress = -1;
+    clearTimeout(filmSeekTimer);
+    filmSeekTimer = 0;
     film.removeAttribute("data-frame-ready");
     if (film.hasAttribute("src")) {
       film.removeAttribute("src");
@@ -288,7 +335,7 @@ if (!musicPausedByGuest) {
   for (const type of musicGestures) {
     document.addEventListener(type, startMusicOnGesture, { capture: true, passive: true });
   }
-  startMusic();
+  if (!explicitlySlow()) startMusic();
 }
 
 function createStoryFireworks(canvas) {
@@ -491,5 +538,6 @@ function createStoryFireworks(canvas) {
     if (!frameId) frameId = requestAnimationFrame(tick);
   }
   document.addEventListener("visibilitychange", sync);
-  return { show(visible) { shown = visible; sync(); } };
+  new ResizeObserver(() => { if (shown) sync(); }).observe(canvas);
+  return { show(visible) { if (visible !== shown) { shown = visible; sync(); } } };
 }

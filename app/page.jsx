@@ -284,7 +284,7 @@ export default async function WeddingPage() {
         <span className="music-icon" aria-hidden="true">♪</span>
         <span className="music-label" aria-hidden="true">Play music</span>
       </button>
-      <Script src="/wedding.js?v=30" strategy="afterInteractive" />
+      <Script src="/wedding.js?v=31" strategy="afterInteractive" />
       <Script src="/guest-guide.js?v=3" strategy="afterInteractive" />
     </>
   );

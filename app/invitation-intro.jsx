@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import WeddingMonogram from "./wedding-monogram";
 
 const counterTime = 1100;
 const crossfadeTime = 180;
@@ -57,7 +58,7 @@ function OpeningSequence() {
   return (
     <div className="invitation-intro" ref={overlay} role="status" aria-label="Opening your wedding invitation">
       <div className="intro-counter" aria-hidden="true">
-        <i className="sky-lantern intro-lantern" />
+        <WeddingMonogram className="intro-monogram" priority />
         <span className="intro-caption">Opening your invitation</span>
         <div className="intro-number"><span ref={percentage}>0</span><span>%</span></div>
         <div className="intro-track"><i ref={track} /></div>

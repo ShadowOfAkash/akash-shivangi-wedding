@@ -148,14 +148,14 @@ a { color: inherit; }
 }
 
 .monogram {
+  display: grid;
+  place-items: center;
   justify-self: start;
-  font-family: var(--serif);
-  font-size: 1.65rem;
-  text-decoration: none;
-  white-space: nowrap;
+  width: clamp(3.7rem, 10vmin, 5.1rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
 }
-
-.monogram i { font-size: .82em; }
+.masthead-monogram { display: block; width: 100%; height: auto; }
 .masthead-ganesh {
   display: block;
   width: clamp(2.25rem, 4.8svh, 3rem);
@@ -742,25 +742,28 @@ html:has(.invitation-intro) { overflow: hidden; }
   overflow: hidden;
   display: grid;
   place-items: center;
-  color: #fff4d9;
-  background: radial-gradient(ellipse at 50% 47%, #415365, #344454 62%, #2d3c4b);
+  color: #66383e;
+  background:
+    radial-gradient(ellipse at 50% 39%, #fffaf3 4%, #fff7edf5 33%, #fff0e6ab 66%, #f9e5e891 100%),
+    url("/assets/mandap-wide.webp") center bottom / cover no-repeat #faf1e8;
 }
 
-.intro-counter { display: grid; justify-items: center; }
+.intro-counter { display: grid; justify-items: center; text-align: center; }
+.intro-monogram { display: block; width: clamp(7rem, 24vmin, 12.5rem); height: auto; }
 .intro-caption {
-  margin-block: 1.4rem .35rem;
+  margin-block: .8rem .25rem;
   font: 500 .72rem/1.4 system-ui, sans-serif;
   letter-spacing: .18em;
   text-transform: uppercase;
 }
 .intro-number {
-  font: 400 clamp(6rem, 18vmin, 12rem)/1.05 var(--serif);
+  font: 400 clamp(3.6rem, 11vmin, 7rem)/1.05 var(--serif);
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -.065em;
 }
-.intro-number > :last-child { margin-left: .09em; font-size: .47em; color: #eece99; }
-.intro-track { width: 8rem; height: 2px; margin-top: 1rem; background: #fff1; }
-.intro-track i { display: block; height: 100%; background: #edbf78; transform: scaleX(0); transform-origin: left; }
+.intro-number > :last-child { margin-left: .09em; font-size: .47em; color: #795033; }
+.intro-track { width: 8rem; height: 2px; margin-top: .75rem; background: #66383e2b; }
+.intro-track i { display: block; height: 100%; background: #9a5064; transform: scaleX(0); transform-origin: left; }
 
 .sky-lantern {
   display: block;
@@ -941,12 +944,7 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
   background: var(--paper);
 }
 
-.invitation, .monogram { color: var(--stationery-rose); }
-.monogram {
-  display: inline-grid; grid-auto-flow: column; place-content: center; align-items: center;
-  gap: .13em; min-width: 3.4rem; aspect-ratio: 1; padding: .45rem;
-  border: 1px solid currentColor; border-radius: 50%; background: #fff6e85c;
-}
+.invitation { color: var(--stationery-rose); }
 .invitation .invocation { margin-bottom: clamp(.35rem, 1.25svh, .8rem); }
 .invitation-rule {
   display: flex; align-items: center; justify-content: center; gap: .58rem;
@@ -1094,13 +1092,6 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
 }
 
 
-.tilak-scene {
-  --event-accent: #b47b55;
-  --photo-position: 50% 60%;
-}
-@media (max-aspect-ratio: 4/5) {
-  .tilak-scene { --photo-position: 50% 100%; }
-}
 @media (max-width: 480px) {
   .schedule-intro nav {
     display: grid;
@@ -1111,79 +1102,192 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
 }
 
 
-/* Illustration-first ceremony layouts: place art and event details in separate panels. */
+/* Full-bleed chapters. Keep the focal scene below the invitation card on phones. */
+.tilak-scene {
+  --ceremony-fallback: #b6bbe4; --title-ink: #6d3048;
+  --bloom: #e783a6; --bloom-light: #ffe6ed; --bloom-shadow: #b9537d; --bloom-center: #f3c060;
+}
+.haldi-scene {
+  --ceremony-fallback: #d2c2a1; --title-ink: #684009;
+  --bloom: #f5b224; --bloom-light: #ffda66; --bloom-shadow: #ad5c0f; --bloom-center: #dc8518;
+}
+.mehndi-scene {
+  --ceremony-fallback: #bbc5a1; --title-ink: #3e4f2f;
+  --bloom: #f9f3d8; --bloom-light: #d9e1a5; --bloom-shadow: #788752; --bloom-center: #e6bf68;
+}
+.wedding-scene {
+  --ceremony-fallback: #b7b8db; --title-ink: #7c233f;
+  --bloom: #c94c68; --bloom-light: #ed9eaa; --bloom-shadow: #8b294c; --bloom-center: #f0bd65;
+}
 .event-scene .photo-stage {
-  grid-template-columns: minmax(0, 1.38fr) minmax(16.5rem, 1fr);
-  gap: clamp(1.25rem, 4vw, 4rem);
-  align-items: center;
-  align-content: center;
-  padding: clamp(1rem, 4vw, 4rem) max(1rem, calc((100% - 77rem) / 2));
-  background: radial-gradient(ellipse at 15% 65%, color-mix(in srgb, var(--event-accent) 18%, #fff7ed), var(--paper) 72%);
+  align-items: start;
+  align-content: start;
+  min-height: calc(100svh - var(--wedding-nav-height));
+  padding: clamp(1rem, 3.4svh, 2.65rem) clamp(1.15rem, 5vw, 5rem) 2rem;
+  background: var(--ceremony-fallback);
 }
 .event-scene .photo-stage::before { content: none; }
-.ceremony-art {
-  position: relative;
-  isolation: isolate;
-  min-width: 0;
-  overflow: hidden;
-  height: clamp(15rem, 64svh, 42rem);
-  border-radius: .85rem;
-  background: #dfd4d0;
-  box-shadow: 0 12px 40px #452c2620;
+.ceremony-art, .ceremony-photo, .ceremony-florals {
+  position: absolute; inset: 0; overflow: hidden;
 }
-.event-scene .ceremony-art > .scene-photo {
-  inset: -7% 0;
+.ceremony-art { z-index: -1; pointer-events: none; }
+.ceremony-photo {
+  inset: -6% 0;
+  transform: translate3d(0, var(--ceremony-shift, 0px), 0);
+}
+.ceremony-photo img {
+  display: block;
   width: 100%;
-  height: 114%;
-  z-index: 0;
-  transform: translateY(clamp(-5%, var(--scene-drift, 0px), 5%));
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 54%;
 }
-.event-scene .scene-copy { width: 100%; margin: 0; padding: 0; }
-.event-scene .event-body { width: 100%; max-width: 31rem; }
-.tilak-scene { --photo-position: 50% 85%; }
-.tilak-scene .ceremony-art { height: auto; aspect-ratio: 1.22; max-height: 64svh; }
-.haldi-scene { --photo-position: 52% 65%; }
-.mehndi-scene { --photo-position: 50% 69%; }
-.wedding-scene { --photo-position: 50% 62%; }
-
-.ceremony-petals { position: absolute; inset: 0; pointer-events: none; }
-.ceremony-petals i {
+.ceremony-art::after {
+  content: "";
   position: absolute;
-  top: -10%;
-  left: var(--petal-x);
-  width: clamp(.3rem, .75vw, .65rem);
-  aspect-ratio: .72;
-  border-radius: 76% 15% 74% 29%;
-  background: linear-gradient(135deg, #ffe2e7, #cd768d);
-  animation: tilak-petal-drift var(--petal-time) linear var(--petal-delay) infinite;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at var(--ceremony-wash-x, 16%) 2%, #fff7edeb 0%, #fff2eac4 21%, #fff1e751 42%, transparent 68%),
+    linear-gradient(180deg, transparent 89%, #3c282924);
+  z-index: 1;
 }
-.ceremony-petals i:nth-child(1) { --petal-x: 20%; --petal-time: 11s; --petal-delay: -4s; }
-.ceremony-petals i:nth-child(2) { --petal-x: 78%; --petal-time: 14s; --petal-delay: -7s; }
-.ceremony-petals i:nth-child(3) { --petal-x: 62%; --petal-time: 12s; --petal-delay: -2s; }
-@keyframes tilak-petal-drift {
-  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-28deg); }
-  18%, 76% { opacity: .66; }
-  60% { transform: translate3d(-1.2rem, 25svh, 0) rotate(115deg); }
-  100% { opacity: 0; transform: translate3d(2.4rem, 65svh, 0) rotate(232deg); }
+.event-scene .scene-copy {
+  z-index: 1;
+  justify-self: start;
+  width: min(100%, 34rem);
+  margin: 0;
+  padding: 0;
+  opacity: 1;
+  transform: none;
+}
+.mehndi-scene { --ceremony-wash-x: 84%; }
+.mehndi-scene .scene-copy { justify-self: end; text-align: right; }
+.event-scene .event-body {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  padding: .15rem .18rem 0;
+  margin: 0;
+  text-align: left;
+  color: #372622;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  text-shadow: 0 1px 12px #fff3e5de;
+}
+.mehndi-scene .event-body { text-align: right; }
+.event-scene .event-body h2 {
+  color: var(--title-ink);
+  font-family: var(--script);
+  font-size: clamp(3.4rem, min(6.5vw, 12svh), 6.7rem);
+  line-height: 1.04;
+  padding-block: .08em .04em;
+  margin: 0;
+  letter-spacing: 0;
+}
+.ceremony-ornament {
+  display: flex;
+  align-items: center;
+  gap: .38rem;
+  width: max-content;
+  margin: -.06rem 0 .38rem;
+}
+.mehndi-scene .ceremony-ornament { margin-inline-start: auto; }
+.ceremony-ornament svg { width: 1.05rem; height: 1.05rem; flex: none; }
+.ornament-sprig {
+  width: clamp(1.3rem, 3.2vw, 2.6rem);
+  height: .24rem;
+  border-top: 1px solid color-mix(in srgb, var(--title-ink) 64%, transparent);
+  border-radius: 65% 50% 0 0;
+  transform: rotate(6deg);
+}
+.ornament-sprig:last-child { transform: scaleX(-1) rotate(6deg); }
+.event-scene .event-body p { margin: .2rem 0 0; line-height: 1.38; }
+.event-scene .event-body .event-date { margin-top: .26rem; }
+.event-scene .event-body .event-venue { color: var(--title-ink); }
+.event-scene .event-body p:not(.event-date, .event-venue) { font-size: clamp(.92rem, 1.23vw, 1.09rem); }
+[data-ceremony-entered] .event-body h2 { animation: ceremony-ink-in 830ms cubic-bezier(.21,.72,.24,1) both; }
+[data-ceremony-entered] .ceremony-ornament { animation: ceremony-copy-in 580ms 180ms ease-out both; }
+[data-ceremony-entered] .event-body p { animation: ceremony-copy-in 640ms 540ms ease-out both; }
+[data-ceremony-entered] .event-body .event-date { animation-delay: 290ms; }
+[data-ceremony-entered] .event-body .event-venue { animation-delay: 410ms; }
+@keyframes ceremony-ink-in {
+  from { opacity: 0; clip-path: inset(-30% 100% -35% -12%); transform: translateY(.16em); }
+  to { opacity: 1; clip-path: inset(-30% -12% -35% -12%); transform: translateY(0); }
+}
+@keyframes ceremony-copy-in {
+  from { opacity: 0; transform: translateY(.65rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.wedding-nav { border-bottom: 1px solid #fff9f2aa; }
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .wedding-nav, .rsvp-form {
+    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    backdrop-filter: blur(14px) saturate(120%);
+  }
+  .wedding-nav { background: #fcf5ebd6; }
+  .rsvp-form { background: #fff7e9e3; }
 }
 
-@media (max-width: 767px) {
-  .event-scene .photo-stage {
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(.8rem, 2svh, 1.25rem);
-    padding: 1rem 1rem 1.5rem;
-  }
-  .ceremony-art { height: clamp(12rem, 49svh, 31rem); }
-  .event-scene .event-body { padding: clamp(.95rem, 2.7svh, 1.55rem) 1rem; }
-  .event-body h2 { font-size: clamp(2rem, 8vw, 2.9rem); }
-  .tilak-scene .ceremony-art { max-height: 49svh; }
+/* Three independent planes: smaller, slower blooms recede behind the foreground. */
+.ceremony-florals { z-index: 2; }
+.floral-depth {
+  position: absolute;
+  inset: -12% 0;
+  transform: translate3d(0, calc(var(--ceremony-shift, 0px) * var(--depth)), 0);
 }
-@media (max-height: 680px) and (max-width: 767px) {
-  .ceremony-art { height: clamp(10rem, 41svh, 16rem); }
-  .tilak-scene .ceremony-art { max-height: 41svh; }
-  .event-scene .photo-stage { gap: .7rem; }
+.floral-depth--far { --depth: -.25; --travel: 3.7rem; opacity: .55; filter: blur(.48px); }
+.floral-depth--mid { --depth: -1.45; --travel: 5.75rem; opacity: .87; }
+.floral-depth--near { --depth: -2.8; --travel: 7.8rem; opacity: .73; filter: blur(1.35px); }
+.floral-piece {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  height: var(--size);
+  opacity: 0;
+  transform: translate3d(-50%, -50%, 0);
+  animation: ceremony-floral-float var(--time) linear var(--delay) infinite;
+}
+[data-florals-paused] .floral-piece { animation-play-state: paused; }
+.floral-piece svg { display: block; width: 100%; height: 100%; }
+@keyframes ceremony-floral-float {
+  0% { opacity: 0; transform: translate3d(-50%, calc(-50% + var(--travel)), 0) rotate(-35deg); }
+  18%, 76% { opacity: 1; }
+  53% { transform: translate3d(calc(-50% + var(--sway)), -50%, 0) rotate(42deg); }
+  100% { opacity: 0; transform: translate3d(-50%, calc(-50% - var(--travel)), 0) rotate(121deg); }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .event-scene .photo-stage { padding: clamp(.85rem, 2.7svh, 1.6rem) clamp(.85rem, 4.6vw, 1.5rem) 1.2rem; }
+  .event-scene .scene-copy { justify-self: center; width: min(100%, 28rem); }
+  .event-scene .event-body { padding: .25rem .15rem; text-align: center; }
+  .event-scene .event-body h2 { font-size: clamp(3rem, 11vw, 5.4rem); }
+  .event-scene .ceremony-ornament { margin-inline: auto; }
+  .ceremony-art::after {
+    background: linear-gradient(180deg, #fff7efec, #fff4ebba 20%, #fff2ec5c 33%, transparent 49%);
+  }
+  .floral-depth--near .floral-piece { margin-left: -.15rem; }
+  .event-scene .event-body .event-date,
+  .event-scene .event-body .event-venue { font-size: clamp(.82rem, 3.4vw, 1rem); }
+  .ceremony-photo img { object-position: 50% 48%; }
+}
+@media (min-aspect-ratio: 1/1) and (max-width: 980px) {
+  .event-scene .scene-copy { width: min(49vw, 29rem); }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .event-scene .photo-stage { padding-top: .6rem; }
+  .event-scene .event-body { padding: .2rem .5rem; }
+  .event-scene .event-body h2 { font-size: clamp(2.05rem, 7.8svh, 3.15rem); }
+  .event-scene .event-body p { margin-top: .24rem; font-size: .82rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .event-scene .ceremony-art > .scene-photo { transform: none; }
-  .ceremony-petals { display: none; }
+  .ceremony-photo, .floral-depth { transform: none; }
+  .ceremony-florals { display: none; }
+  [data-ceremony-entered] .event-body h2,
+  [data-ceremony-entered] .ceremony-ornament,
+  [data-ceremony-entered] .event-body p { animation: none; }
+}
+@media (forced-colors: active) {
+  .event-scene .event-body { background: Canvas; color: CanvasText; }
 }

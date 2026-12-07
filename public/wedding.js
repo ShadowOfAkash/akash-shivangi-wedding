@@ -18,6 +18,20 @@ const photoScenes = Array.from(document.querySelectorAll(".photo-scene"), (secti
   panel: section.querySelector(".photo-stage"),
 }));
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+if ("IntersectionObserver" in window) {
+  const ceremonyObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const showing = entry.isIntersecting && entry.intersectionRatio >= .13;
+      entry.target.toggleAttribute("data-florals-paused", !showing);
+      if (showing) entry.target.setAttribute("data-ceremony-entered", "");
+      if (!entry.isIntersecting) entry.target.removeAttribute("data-ceremony-entered");
+    }
+  }, { threshold: [0, .13] });
+  for (const { section, panel } of photoScenes) {
+    if (section.classList.contains("event-scene")) ceremonyObserver.observe(panel);
+  }
+}
+
 const sceneLayers = [
   skyWash, arrivalShade, clouds, invitation, invitationMessage, masthead, cue,
   ...photoScenes.map(({ panel }) => panel),
@@ -67,6 +81,9 @@ function renderPhotoScenes(viewportHeight) {
     panel.style.setProperty("--scene-opacity", reveal);
     panel.style.setProperty("--scene-lift", `${18 * (1 - reveal)}px`);
     panel.style.setProperty("--scene-drift", `${panelHeight * 0.03 * drift}px`);
+    if (section.classList.contains("event-scene")) {
+      panel.style.setProperty("--ceremony-shift", `${panelHeight * 0.065 * drift}px`);
+    }
     if (section.id === "story") {
       panel.style.setProperty("--story-names-rise", ease(0.06, 0.56, progress));
       panel.style.setProperty("--story-date-rise", ease(0.48, 0.86, progress));

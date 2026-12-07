@@ -1,7 +1,7 @@
 import InvitationIntro from "./invitation-intro";
 import "./styles.css";
 
-export const viewport = { themeColor: "#344454" };
+export const viewport = { themeColor: "#faf1e8" };
 
 export default function RootLayout({ children }) {
   return (

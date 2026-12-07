@@ -1,6 +1,8 @@
 import RsvpForm from "./rsvp-form";
 import LanternSky from "./lantern-sky";
 import MandapPoster from "./mandap-poster";
+import WeddingMonogram from "./wedding-monogram";
+import CeremonyArt, { CeremonyOrnament } from "./ceremony-art";
 import { Fragment } from "react";
 import Script from "next/script";
 import { getWeddingContent } from "./content";
@@ -43,7 +45,9 @@ export default async function WeddingPage() {
             </div>
 
             <header className="masthead">
-              <a className="monogram" href="#top" aria-label="Back to the invitation">{Array.from(content.firstName)[0]} <i>&amp;</i> {Array.from(content.secondName)[0]}</a>
+              <a className="monogram" href="#top" aria-label="Akash and Shivangi, back to the invitation">
+                <WeddingMonogram className="masthead-monogram" />
+              </a>
               <span className="masthead-ganesh" role="img" aria-label="Ganesh Ji" />
               <a className="header-rsvp" href="#rsvp">RSVP</a>
             </header>
@@ -128,14 +132,11 @@ export default async function WeddingPage() {
           </header>
           <article className="photo-scene event-scene tilak-scene" id="tilak" aria-labelledby="tilak-heading">
             <div className="photo-stage">
-              <div className="ceremony-art">
-                <img className="scene-photo" src="/assets/meadow/tilak-hero-ceremony.webp" width="1440" height="960" alt="A family member applies tilak to the groom beside the bride in a meadow of pink and white flowers" loading="lazy" decoding="async" />
-                <div className="ceremony-petals" aria-hidden="true"><i /><i /><i /></div>
-              </div>
+              <CeremonyArt kind="tilak" />
               <div className="scene-copy content-width">
                 <div className="event-body">
-                  <p className="chapter-kicker"><span aria-hidden="true">✦</span> Ceremony 01</p>
                   <h2 id="tilak-heading">{content.tilakName}</h2>
+                  <CeremonyOrnament kind="tilak" />
                   <p className="event-date"><time dateTime={content.tilakDate}>{longDate.format(new Date(content.tilakDate + "T12:00:00+05:30"))}</time></p>
                   <p className="event-venue">{content.tilakVenue}</p>
                   <p>{content.tilakDetails}</p>
@@ -145,13 +146,11 @@ export default async function WeddingPage() {
           </article>
           <article className="photo-scene event-scene haldi-scene" id="haldi" aria-labelledby="haldi-heading">
             <div className="photo-stage">
-              <div className="ceremony-art">
-                <img className="scene-photo" src="/assets/meadow/haldi-yellow.webp" width="1600" height="900" alt="" loading="lazy" decoding="async" />
-              </div>
+              <CeremonyArt kind="haldi" />
               <div className="scene-copy content-width">
                 <div className="event-body">
-                  <p className="chapter-kicker"><span aria-hidden="true">✦</span> Ceremony 02</p>
                   <h2 id="haldi-heading">{content.haldiName}</h2>
+                  <CeremonyOrnament kind="haldi" />
                   <p className="event-date"><time dateTime={eventDate("haldi")}>{longDate.format(new Date(eventDate("haldi")))}</time> · {eventTime("haldi")} IST</p>
                   <p className="event-venue">{content.haldiVenue}</p>
                   <p>{content.haldiDetails}</p>
@@ -161,16 +160,11 @@ export default async function WeddingPage() {
           </article>
           <article className="photo-scene event-scene mehndi-scene" id="mehndi" aria-labelledby="mehndi-heading">
             <div className="photo-stage">
-              <div className="ceremony-art">
-                <picture className="scene-photo">
-                  <source media="(max-aspect-ratio: 4/5)" srcSet="/assets/meadow/mehndi-hands-portrait.webp" width="900" height="1600" />
-                  <img src="/assets/meadow/mehndi-hands.webp" width="1600" height="900" alt="Left and right hands decorated with mehndi, resting beside green flowers and a dholak" loading="lazy" decoding="async" />
-                </picture>
-              </div>
+              <CeremonyArt kind="mehndi" />
               <div className="scene-copy content-width">
                 <div className="event-body">
-                  <p className="chapter-kicker"><span aria-hidden="true">✦</span> Ceremony 03</p>
                   <h2 id="mehndi-heading">{content.mehndiName}</h2>
+                  <CeremonyOrnament kind="mehndi" />
                   <p className="event-date"><time dateTime={eventDate("mehndi")}>{longDate.format(new Date(eventDate("mehndi")))}</time> · {eventTime("mehndi")} IST</p>
                   <p className="event-venue">{content.mehndiVenue}</p>
                   <p>{content.mehndiDetails}</p>
@@ -180,13 +174,11 @@ export default async function WeddingPage() {
           </article>
           <article className="photo-scene event-scene wedding-scene" id="wedding" aria-labelledby="wedding-heading">
             <div className="photo-stage">
-              <div className="ceremony-art">
-                <img className="scene-photo" src="/assets/meadow/wedding-roses.webp" width="1600" height="900" alt="" loading="lazy" decoding="async" />
-              </div>
+              <CeremonyArt kind="wedding" />
               <div className="scene-copy content-width">
                 <div className="event-body">
-                  <p className="chapter-kicker"><span aria-hidden="true">✦</span> Ceremony 04</p>
                   <h2 id="wedding-heading">{content.weddingName}</h2>
+                  <CeremonyOrnament kind="wedding" />
                   <p className="event-date"><time id="wedding-date" dateTime={eventDate("wedding")}>{longDate.format(new Date(eventDate("wedding")))}</time> · {eventTime("wedding")} IST</p>
                   <p className="event-venue">{content.weddingVenue}</p>
                   <p>{content.weddingDetails}</p>
@@ -251,7 +243,7 @@ export default async function WeddingPage() {
         <span className="music-icon" aria-hidden="true">♪</span>
         <span className="music-label" aria-hidden="true">Play music</span>
       </button>
-      <Script src="/wedding.js?v=17" strategy="afterInteractive" />
+      <Script src="/wedding.js?v=19" strategy="afterInteractive" />
       <Script src="/guest-guide.js?v=2" strategy="afterInteractive" />
     </>
   );

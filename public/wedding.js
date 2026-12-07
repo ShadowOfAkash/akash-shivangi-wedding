@@ -60,6 +60,9 @@ let lastFilmSeek = -Infinity;
 let filmSeekTimer = 0;
 let heroVisible = false;
 let lastHeroProgress = -1;
+let previousScrollY = 0;
+let reversingHero = false;
+const lastCeremonyShift = new WeakMap();
 
 function finishPosterLoad() {
   if (!motionPreference.matches) scheduleRender();
@@ -112,7 +115,11 @@ function renderPhotoScenes(scenes, viewportHeight) {
       Math.max(-1, Math.min(1, (bounds.top - dockTop) / availableHeight));
 
     if (panel !== storyPanel) {
-      panel.style.setProperty("--ceremony-shift", `${panelHeight * 0.065 * drift}px`);
+      const shift = Math.round(panelHeight * 0.13 * drift) / 2;
+      if (lastCeremonyShift.get(panel) !== shift || !panel.style.getPropertyValue("--ceremony-shift")) {
+        lastCeremonyShift.set(panel, shift);
+        panel.style.setProperty("--ceremony-shift", `${shift}px`);
+      }
       continue;
     }
     const namesIn = ease(0.32, 0.88, 1 - (bounds.top - dockTop) / availableHeight);
@@ -134,7 +141,7 @@ function seekFilm() {
   if (!heroVisible || !filmProgress || !film.hasAttribute("src") ||
       motionPreference.matches || !Number.isFinite(film.duration) || film.seeking) return;
   const now = performance.now();
-  const interval = fullScreenSlides.matches ? 100 : 66;
+  const interval = fullScreenSlides.matches ? (reversingHero ? 165 : 100) : 66;
   const frameStep = fullScreenSlides.matches ? 1 / 12 : 1 / 18;
   const lastFrame = Math.max(0, film.duration - 1 / 24);
   const time = Math.min(lastFrame, Math.round(filmProgress * lastFrame / frameStep) * frameStep);
@@ -167,7 +174,10 @@ function render() {
   // Batch layout reads before changing inline styles.
   const stageHeight = heroVisible ? stage.offsetHeight : 0;
   const photoBounds = animate ? readPhotoScenes(viewportHeight) : [];
-  const overContent = window.scrollY > 12;
+  const scrollY = window.scrollY;
+  if (scrollY !== previousScrollY) reversingHero = scrollY < previousScrollY;
+  previousScrollY = scrollY;
+  const overContent = scrollY > 12;
   if (masthead.hasAttribute("data-over-content") !== overContent) masthead.toggleAttribute("data-over-content", overContent);
   if (!animate) return;
   renderPhotoScenes(photoBounds, viewportHeight);
@@ -266,22 +276,35 @@ window.addEventListener("resize", scheduleRender);
 window.visualViewport?.addEventListener("resize", scheduleRender);
 updateMotionPreference();
 
-let homeSnapFrame = 0;
-function returnToInvitation() {
+let jumpSnapFrame = 0;
+function jumpWithoutSnapping(scroll, updateDestination = () => {}) {
   const root = document.documentElement;
-  const cleanUrl = location.pathname;
-  if (location.search || location.hash) history.replaceState(history.state, "", cleanUrl);
-  root.setAttribute("data-returning-home", "");
-  window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  cancelAnimationFrame(homeSnapFrame);
-  homeSnapFrame = requestAnimationFrame(() => {
-    // Commit the scroll at the top before scroll-snap is turned back on.
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    homeSnapFrame = requestAnimationFrame(() => {
-      root.removeAttribute("data-returning-home");
+  cancelAnimationFrame(jumpSnapFrame);
+  root.setAttribute("data-section-jump", "");
+  try {
+    updateDestination();
+    scroll();
+  } catch (error) {
+    root.removeAttribute("data-section-jump");
+    throw error;
+  }
+  jumpSnapFrame = requestAnimationFrame(() => {
+    // Let the explicit jump settle before turning swipe snapping back on.
+    scroll();
+    jumpSnapFrame = requestAnimationFrame(() => {
+      root.removeAttribute("data-section-jump");
       scheduleRender();
     });
   });
+}
+
+function returnToInvitation() {
+  jumpWithoutSnapping(
+    () => window.scrollTo({ top: 0, left: 0, behavior: "instant" }),
+    () => {
+      if (location.search || location.hash) history.replaceState(history.state, "", location.pathname);
+    },
+  );
 }
 
 for (const link of document.querySelectorAll("[data-invitation-home]")) {
@@ -293,6 +316,29 @@ for (const link of document.querySelectorAll("[data-invitation-home]")) {
       event.preventDefault();
     } catch {
       // The real home URL still works if the browser denies a history update.
+    }
+  });
+}
+
+// Direct itinerary links should skip intermediate snap stops. Keep real
+// fragment URLs so they remain shareable and preserve browser history.
+for (const link of document.querySelectorAll(".schedule-link")) {
+  link.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const target = document.getElementById(link.hash.slice(1));
+    if (!target) return;
+    try {
+      jumpWithoutSnapping(
+        () => target.scrollIntoView({ block: "start", behavior: "instant" }),
+        () => {
+          if (location.hash !== link.hash) location.hash = link.hash;
+        },
+      );
+      event.preventDefault();
+      if (event.detail === 0) target.querySelector("h2")?.focus({ preventScroll: true });
+    } catch {
+      // The native link still works if an enhanced jump fails.
     }
   });
 }
@@ -409,7 +455,7 @@ function createStoryFireworks(canvas) {
     const rect = canvas.getBoundingClientRect();
     const newWidth = Math.round(rect.width);
     const newHeight = Math.round(rect.height);
-    const newRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    const newRatio = Math.min(window.devicePixelRatio || 1, fullScreenSlides.matches ? 1 : 1.5);
     skyTop = Math.max(0, masthead.getBoundingClientRect().bottom + 10 - rect.top);
     if (newWidth > 0 && newHeight > 0 &&
         (newWidth !== width || newHeight !== height || newRatio !== ratio)) {
@@ -505,7 +551,12 @@ function createStoryFireworks(canvas) {
   }
 
   function tick(now) {
-    const dt = previous ? Math.min((now - previous) / 1000, .034) : 0;
+    const mobile = fullScreenSlides.matches;
+    if (mobile && previous && now - previous < 30) {
+      frameId = requestAnimationFrame(tick);
+      return;
+    }
+    const dt = previous ? Math.min((now - previous) / 1000, mobile ? .05 : .034) : 0;
     previous = now;
     clock += dt;
     if (clock >= nextVolley) scheduleVolley();

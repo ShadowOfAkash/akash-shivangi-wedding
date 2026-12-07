@@ -948,18 +948,41 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
 
 
 @media (max-width: 767px), (pointer: coarse) and (max-width: 960px) and (orientation: landscape) {
-  html { scroll-snap-type: y mandatory; }
+  html {
+    /* Snap positions must not move when the mobile toolbar reappears.
+       Use the taller stable viewport so the art still fills the screen. */
+    --slide-height: 100vh;
+    --slide-height: 100lvh;
+    --toolbar-room: max(0px, calc(100lvh - 100svh));
+    scroll-snap-type: y mandatory;
+  }
   html:has(.rsvp-field input:focus) { scroll-snap-type: none; }
   .journey, .story-scene, .schedule-intro, .event-scene, .travel, .countdown, .rsvp {
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
   .schedule-intro { scroll-margin-top: 0; }
-  .stage { min-height: 100dvh; }
-  .has-scroll-journey .stage { height: 100dvh; }
-  .has-scroll-journey .journey { height: 200dvh; }
-  .has-scroll-journey .flight-marker { width: 1px; height: 1px; top: 72dvh; scroll-snap-align: start; scroll-snap-stop: always; }
-  .has-scroll-journey .story-scene::after { height: 84svh; scroll-snap-align: end; scroll-snap-stop: always; }
+  .stage { min-height: var(--slide-height); }
+  .has-scroll-journey .stage { height: var(--slide-height); }
+  .has-scroll-journey .journey { height: calc(var(--slide-height) * 2); }
+  .has-scroll-journey .flight-marker { width: 1px; height: 1px; top: calc(var(--slide-height) * .72); scroll-snap-align: start; scroll-snap-stop: always; }
+  .has-scroll-journey .story-scene::after { height: calc(var(--slide-height) * .84); }
+  .has-scroll-journey .story-date-stop {
+    position: absolute;
+    top: calc(var(--slide-height) * .84);
+    left: 0;
+    width: 1px;
+    height: 1px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+  .scroll-cue { margin-bottom: calc(1.5rem + var(--toolbar-room, 0px)); }
+  .rsvp { padding-bottom: max(1.1rem, env(safe-area-inset-bottom), var(--toolbar-room, 0px)); }
+  .masthead[data-over-content] {
+    background: rgb(255 251 246 / .72);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
   .has-scroll-journey .event-scene::after { display: none; }
   .has-scroll-journey .event-scene .photo-stage { position: relative; top: auto; }
   .schedule-intro, .countdown {
@@ -1107,6 +1130,9 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-snap-type: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .masthead[data-over-content] { background: var(--paper); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (forced-colors: active) {
   .event-body, .rsvp-form { border: 1px solid CanvasText; }
@@ -1399,7 +1425,7 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
 @media (max-width: 767px), (pointer: coarse) and (max-width: 960px) and (orientation: landscape) {
   main > section[id], #details > article[id] { scroll-margin-top: 0; }
   .story-scene .photo-stage, .event-scene .photo-stage,
-  .schedule-intro, .travel, .countdown, .rsvp { min-height: 100dvh; }
+  .schedule-intro, .travel, .countdown, .rsvp { min-height: var(--slide-height); }
   .has-scroll-journey .story-scene .photo-stage { top: 0; }
   .story-copy { --story-names-top: max(4svh, calc(var(--wedding-header-clearance) - 3cqh)); }
   .event-scene .photo-stage {
@@ -1535,7 +1561,7 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
   100% { opacity: 0; transform: translateY(-.75rem) scale(.55); }
 }
 @media (max-width: 767px), (pointer: coarse) and (max-width: 960px) and (orientation: landscape) {
-  .countdown { min-height: 100dvh; padding-top: max(24svh, calc(var(--wedding-header-clearance) + 1.1rem)); }
+  .countdown { min-height: var(--slide-height); padding-top: max(24svh, calc(var(--wedding-header-clearance) + 1.1rem)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .countdown[data-countdown-entered] :is(.countdown-content, .countdown-number, .countdown-glints i) { animation: none; }
@@ -1649,7 +1675,7 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
 }
 @media (max-width: 767px), (pointer: coarse) and (max-width: 960px) and (orientation: landscape) {
   .schedule-intro {
-    min-height: 100dvh;
+    min-height: var(--slide-height);
     padding-top: calc(var(--wedding-header-clearance) + 1rem);
     padding-bottom: 3.8rem;
   }
@@ -1661,6 +1687,6 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
   .schedule-event-name { font-size: 1.68rem; }
 }
 
-/* Returning home is an instant jump, not a snap to an intermediate chapter. */
-html[data-returning-home], html[data-opening-at-hero],
+/* Explicit section jumps must not be caught by intermediate snap stops. */
+html[data-section-jump], html[data-opening-at-hero],
 html:has(.invitation-intro):not(:has(:target)) { scroll-snap-type: none; }

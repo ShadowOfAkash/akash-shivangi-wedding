@@ -102,6 +102,7 @@ export default async function WeddingPage() {
 
 
         <section className="photo-scene story-scene" id="story" aria-label="The couple and their families">
+          <span className="story-date-stop" aria-hidden="true" />
           <div className="photo-stage">
             <div className="story-landscape">
               <div className="story-image-plane">
@@ -164,7 +165,7 @@ export default async function WeddingPage() {
               <CeremonyArt kind="tilak" />
               <div className="scene-copy content-width">
                 <div className="event-body">
-                  <h2 id="tilak-heading">{content.tilakName}</h2>
+                  <h2 id="tilak-heading" tabIndex={-1}>{content.tilakName}</h2>
                   <CeremonyOrnament kind="tilak" />
                   <p className="event-date"><time dateTime={eventDate("tilak")}>{longDate.format(new Date(eventDate("tilak")))}</time> · {eventTime("tilak")} onwards</p>
                   <p className="event-venue">{content.tilakVenue}</p>
@@ -178,7 +179,7 @@ export default async function WeddingPage() {
               <CeremonyArt kind="haldi" />
               <div className="scene-copy content-width">
                 <div className="event-body">
-                  <h2 id="haldi-heading">{content.haldiName}</h2>
+                  <h2 id="haldi-heading" tabIndex={-1}>{content.haldiName}</h2>
                   <CeremonyOrnament kind="haldi" />
                   <p className="event-date"><time dateTime={eventDate("haldi")}>{longDate.format(new Date(eventDate("haldi")))}</time> · {eventTime("haldi")} onwards</p>
                   <p className="event-venue">{content.haldiVenue}</p>
@@ -192,7 +193,7 @@ export default async function WeddingPage() {
               <CeremonyArt kind="mehndi" />
               <div className="scene-copy content-width">
                 <div className="event-body">
-                  <h2 id="mehndi-heading">{content.mehndiName}</h2>
+                  <h2 id="mehndi-heading" tabIndex={-1}>{content.mehndiName}</h2>
                   <CeremonyOrnament kind="mehndi" />
                   <p className="event-date"><time dateTime={eventDate("mehndi")}>{longDate.format(new Date(eventDate("mehndi")))}</time> · {eventTime("mehndi")} onwards</p>
                   <p className="event-venue">{content.mehndiVenue}</p>
@@ -206,7 +207,7 @@ export default async function WeddingPage() {
               <CeremonyArt kind="wedding" />
               <div className="scene-copy content-width">
                 <div className="event-body">
-                  <h2 id="wedding-heading">{content.weddingName}</h2>
+                  <h2 id="wedding-heading" tabIndex={-1}>{content.weddingName}</h2>
                   <CeremonyOrnament kind="wedding" />
                   <p className="event-date"><time id="wedding-date" dateTime={eventDate("wedding")}>{longDate.format(new Date(eventDate("wedding")))}</time> · {eventTime("wedding")} onwards</p>
                   <p className="event-venue">{content.weddingVenue}</p>
@@ -294,7 +295,7 @@ export default async function WeddingPage() {
         <span className="music-icon" aria-hidden="true">♪</span>
         <span className="music-label" aria-hidden="true">Play music</span>
       </button>
-      <Script src="/wedding.js?v=33" strategy="afterInteractive" />
+      <Script src="/wedding.js?v=35" strategy="afterInteractive" />
       <Script src="/guest-guide.js?v=3" strategy="afterInteractive" />
     </>
   );

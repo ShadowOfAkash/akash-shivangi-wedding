@@ -22,6 +22,11 @@ export const getWeddingContent = cache(async () => {
       if (key === "tilakName" && typeof value === "string" && /^tilak\s+ceremony$/i.test(value.trim())) {
         return [key, fallback];
       }
+      // Do not let a saved copy of the old default override the corrected venue.
+      if (key === "weddingVenue" && typeof value === "string" &&
+          /^alankar guest house,\s*saket nagar,\s*kanpur\.?$/i.test(value.trim())) {
+        return [key, fallback];
+      }
       const isDateTime = key.endsWith("At");
       const isDay = key.endsWith("Date");
       const valid = typeof value === "string" && value.trim() &&

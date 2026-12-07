@@ -27,6 +27,10 @@ export const getWeddingContent = cache(async () => {
           /^alankar guest house,\s*saket nagar,\s*kanpur\.?$/i.test(value.trim())) {
         return [key, fallback];
       }
+      if (key === "secondParentOne" && typeof value === "string" &&
+          /^shyam\s+mohan\s+mishra$/i.test(value.trim())) {
+        return [key, fallback];
+      }
       const isDateTime = key.endsWith("At");
       const isDay = key.endsWith("Date");
       const valid = typeof value === "string" && value.trim() &&

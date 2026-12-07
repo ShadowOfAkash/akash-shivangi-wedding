@@ -60,13 +60,13 @@
       "label": "Event name",
       "default": "Tilak Ceremony"
     },
-    "tilakDate": {
-      "label": "Event date",
-      "default": "2027-01-21"
+    "tilakAt": {
+      "label": "Date and time (IST)",
+      "default": "2027-01-21T18:00"
     },
     "tilakVenue": {
       "label": "Venue",
-      "default": "Mahkaleshswer Society, Mandhana, Kanpur"
+      "default": "Maa Pitambara Party Lawn, Naramau, Kanpur"
     },
     "tilakDetails": {
       "label": "Description",

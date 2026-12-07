@@ -3,6 +3,7 @@ const stage = journey.querySelector(".stage");
 const film = stage.querySelector(".mandap-film");
 const poster = stage.querySelector(".mandap-scene");
 const portraitLayout = window.matchMedia("(max-aspect-ratio: 4/5)");
+const fullScreenSlides = window.matchMedia("(max-width: 767px), (pointer: coarse) and (max-width: 960px) and (orientation: landscape)");
 const connection = navigator.connection;
 const skyWash = stage.querySelector(".sky-wash");
 const arrivalShade = stage.querySelector(".arrival-shade");
@@ -10,8 +11,7 @@ const clouds = stage.querySelector(".clouds");
 const invitation = stage.querySelector(".invitation");
 const invitationMessage = stage.querySelector(".invitation-message");
 const invitationWords = invitationMessage.querySelectorAll(".invitation-word");
-const masthead = stage.querySelector(".masthead");
-const weddingNav = document.querySelector(".wedding-nav");
+const masthead = document.querySelector(".masthead");
 const cue = stage.querySelector(".scroll-cue");
 const photoScenes = Array.from(document.querySelectorAll(".photo-scene"), (section) => ({
   section,
@@ -33,7 +33,7 @@ if ("IntersectionObserver" in window) {
 }
 
 const sceneLayers = [
-  skyWash, arrivalShade, clouds, invitation, invitationMessage, masthead, cue,
+  skyWash, arrivalShade, clouds, invitation, invitationMessage, cue,
   ...photoScenes.map(({ panel }) => panel),
 ];
 
@@ -68,15 +68,16 @@ function pinnedProgress(bounds, panelHeight, top = 0) {
 }
 
 function renderPhotoScenes(viewportHeight) {
-  const availableHeight = Math.max(1, viewportHeight - navigationHeight);
+  const dockTop = fullScreenSlides.matches ? 0 : navigationHeight;
+  const availableHeight = Math.max(1, viewportHeight - dockTop);
   for (const { section, panel } of photoScenes) {
     const bounds = section.getBoundingClientRect();
     if (bounds.bottom <= 0 || bounds.top >= viewportHeight) continue;
     const panelHeight = panel.offsetHeight;
-    const reveal = ease(0.18, 0.86, 1 - (bounds.top - navigationHeight) / availableHeight);
-    const progress = pinnedProgress(bounds, panelHeight, navigationHeight);
+    const reveal = ease(0.18, 0.86, 1 - (bounds.top - dockTop) / availableHeight);
+    const progress = pinnedProgress(bounds, panelHeight, dockTop);
     const drift = bounds.height > panelHeight + 1 ? 1 - 2 * progress :
-      Math.max(-1, Math.min(1, (bounds.top - navigationHeight) / availableHeight));
+      Math.max(-1, Math.min(1, (bounds.top - dockTop) / availableHeight));
 
     panel.style.setProperty("--scene-opacity", reveal);
     panel.style.setProperty("--scene-lift", `${18 * (1 - reveal)}px`);
@@ -85,8 +86,13 @@ function renderPhotoScenes(viewportHeight) {
       panel.style.setProperty("--ceremony-shift", `${panelHeight * 0.065 * drift}px`);
     }
     if (section.id === "story") {
-      panel.style.setProperty("--story-names-rise", ease(0.06, 0.56, progress));
-      panel.style.setProperty("--story-date-rise", ease(0.48, 0.86, progress));
+      const namesIn = ease(0.32, 0.88, 1 - (bounds.top - dockTop) / availableHeight);
+      const namesOut = ease(0.34, 0.58, progress);
+      panel.style.setProperty("--story-names-alpha", namesIn * (1 - namesOut));
+      panel.style.setProperty("--story-names-shift", `${16 * (1 - namesIn) - 28 * namesOut}px`);
+      panel.style.setProperty("--story-date-rise", ease(0.61, 0.94, progress));
+      panel.style.setProperty("--story-date-alpha", ease(0.64, 0.80, progress));
+      panel.toggleAttribute("data-date-reveal", progress >= 0.63);
     }
   }
 }
@@ -111,8 +117,9 @@ function showDecodedFrame() {
 function render() {
   frame = 0;
   const viewportHeight = window.innerHeight;
-  if (motionPreference.matches) return;
   const bounds = journey.getBoundingClientRect();
+  masthead.toggleAttribute("data-over-content", window.scrollY > 12);
+  if (motionPreference.matches) return;
   renderPhotoScenes(viewportHeight);
   if (bounds.bottom <= 0 || bounds.top >= viewportHeight) return;
 
@@ -151,8 +158,6 @@ function render() {
   invitationMessage.style.transform = `translateY(${14 * (1 - messageReveal) - 18 * messageFade}px)`;
   cue.style.opacity = 1 - titleFade;
   cue.style.visibility = titleFade === 1 ? "hidden" : "visible";
-  masthead.style.color = arrivalTime > 0.58 ? "#fff9ed" : "";
-  masthead.style.textShadow = arrivalTime > 0.58 ? "0 1px 4px #142115" : "";
 }
 
 function scheduleRender() {
@@ -160,9 +165,8 @@ function scheduleRender() {
 }
 
 function updateNavigationHeight() {
-  navigationHeight = weddingNav.offsetHeight;
-  document.documentElement.style.setProperty("--wedding-nav-height", `${navigationHeight}px`);
-  if (!motionPreference.matches) scheduleRender();
+  navigationHeight = masthead.getBoundingClientRect().bottom;
+  scheduleRender();
 }
 
 function updateMotionPreference() {
@@ -173,8 +177,6 @@ function updateMotionPreference() {
     film.addEventListener("loadedmetadata", seekFilm);
     film.addEventListener("loadeddata", showDecodedFrame);
     film.addEventListener("seeked", showDecodedFrame);
-    window.addEventListener("scroll", scheduleRender, { passive: true });
-    window.addEventListener("resize", scheduleRender);
     scheduleRender();
   } else {
     film.removeEventListener("loadedmetadata", seekFilm);
@@ -189,15 +191,20 @@ function updateMotionPreference() {
 
     cancelAnimationFrame(frame);
     frame = 0;
-    for (const layer of sceneLayers) layer.removeAttribute("style");
-    window.removeEventListener("scroll", scheduleRender);
-    window.removeEventListener("resize", scheduleRender);
+    for (const layer of sceneLayers) {
+      layer.removeAttribute("style");
+      layer.removeAttribute("data-date-reveal");
+    }
+    scheduleRender();
   }
 }
 
 motionPreference.addEventListener("change", updateMotionPreference);
 updateNavigationHeight();
-new ResizeObserver(updateNavigationHeight).observe(weddingNav);
+new ResizeObserver(updateNavigationHeight).observe(masthead);
+window.addEventListener("scroll", scheduleRender, { passive: true });
+window.addEventListener("resize", scheduleRender);
+window.visualViewport?.addEventListener("resize", scheduleRender);
 updateMotionPreference();
 
 const weddingMusic = document.querySelector("#wedding-music");

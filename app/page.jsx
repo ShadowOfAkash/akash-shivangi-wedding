@@ -22,11 +22,21 @@ export async function generateMetadata() {
 export default async function WeddingPage() {
   const content = await getWeddingContent();
   const eventDate = (event) => content[event + "At"] + ":00+05:30";
-  const eventTime = (event) => clock.format(new Date(eventDate(event)));
+  const eventTime = (event) => clock.format(new Date(eventDate(event)))
+    .replace(/:00(?=\s)/, "").replace(/\s+/g, " ").toUpperCase();
+  const weddingRemaining = Date.parse(eventDate("wedding")) - Date.now();
+  const weddingDays = Math.floor(Math.max(0, weddingRemaining) / 86_400_000);
 
   return (
     <>
       <a className="skip-link" href="#details">Skip to wedding details</a>
+      <header className="masthead">
+        <a className="monogram" href="#top" aria-label="Akash and Shivangi, back to the invitation">
+          <WeddingMonogram className="masthead-monogram" />
+        </a>
+        <span className="masthead-ganesh" role="img" aria-label="Ganesh Ji" />
+        <a className="header-rsvp" href="#rsvp">RSVP</a>
+      </header>
       <main id="top">
         <section className="journey" aria-labelledby="couple">
           <span id="flight" className="flight-marker" aria-hidden="true"></span>
@@ -43,14 +53,6 @@ export default async function WeddingPage() {
               <div className="arrival-shade"></div>
               <LanternSky />
             </div>
-
-            <header className="masthead">
-              <a className="monogram" href="#top" aria-label="Akash and Shivangi, back to the invitation">
-                <WeddingMonogram className="masthead-monogram" />
-              </a>
-              <span className="masthead-ganesh" role="img" aria-label="Ganesh Ji" />
-              <a className="header-rsvp" href="#rsvp">RSVP</a>
-            </header>
 
             <div className="invitation">
               <span className="invitation-rule" aria-hidden="true">✦</span>
@@ -81,14 +83,6 @@ export default async function WeddingPage() {
           </div>
         </section>
 
-        <nav className="wedding-nav" aria-label="Wedding guide">
-          <div className="wedding-nav-links">
-            <a href="#details">Schedule</a>
-            <a href="#story">Couple</a>
-            <a href="#travel">Travel</a>
-          </div>
-          <a className="header-rsvp" href="#rsvp">RSVP</a>
-        </nav>
 
         <section className="photo-scene story-scene" id="story" aria-label="The couple and their families">
           <div className="photo-stage">
@@ -112,6 +106,7 @@ export default async function WeddingPage() {
                     </p>
                   </div>
                 </div>
+                <StoryDateSparkles />
                 <time className="story-date" dateTime={content.weddingAt.slice(0, 10)}>{shortDate.format(new Date(eventDate("wedding")))}</time>
                 <img className="story-foreground" src="/assets/meadow/couple.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async" />
               </div>
@@ -137,7 +132,7 @@ export default async function WeddingPage() {
                 <div className="event-body">
                   <h2 id="tilak-heading">{content.tilakName}</h2>
                   <CeremonyOrnament kind="tilak" />
-                  <p className="event-date"><time dateTime={content.tilakDate}>{longDate.format(new Date(content.tilakDate + "T12:00:00+05:30"))}</time></p>
+                  <p className="event-date"><time dateTime={eventDate("tilak")}>{longDate.format(new Date(eventDate("tilak")))}</time> · {eventTime("tilak")} onwards</p>
                   <p className="event-venue">{content.tilakVenue}</p>
                   <p>{content.tilakDetails}</p>
                 </div>
@@ -151,7 +146,7 @@ export default async function WeddingPage() {
                 <div className="event-body">
                   <h2 id="haldi-heading">{content.haldiName}</h2>
                   <CeremonyOrnament kind="haldi" />
-                  <p className="event-date"><time dateTime={eventDate("haldi")}>{longDate.format(new Date(eventDate("haldi")))}</time> · {eventTime("haldi")} IST</p>
+                  <p className="event-date"><time dateTime={eventDate("haldi")}>{longDate.format(new Date(eventDate("haldi")))}</time> · {eventTime("haldi")} onwards</p>
                   <p className="event-venue">{content.haldiVenue}</p>
                   <p>{content.haldiDetails}</p>
                 </div>
@@ -165,7 +160,7 @@ export default async function WeddingPage() {
                 <div className="event-body">
                   <h2 id="mehndi-heading">{content.mehndiName}</h2>
                   <CeremonyOrnament kind="mehndi" />
-                  <p className="event-date"><time dateTime={eventDate("mehndi")}>{longDate.format(new Date(eventDate("mehndi")))}</time> · {eventTime("mehndi")} IST</p>
+                  <p className="event-date"><time dateTime={eventDate("mehndi")}>{longDate.format(new Date(eventDate("mehndi")))}</time> · {eventTime("mehndi")} onwards</p>
                   <p className="event-venue">{content.mehndiVenue}</p>
                   <p>{content.mehndiDetails}</p>
                 </div>
@@ -179,7 +174,7 @@ export default async function WeddingPage() {
                 <div className="event-body">
                   <h2 id="wedding-heading">{content.weddingName}</h2>
                   <CeremonyOrnament kind="wedding" />
-                  <p className="event-date"><time id="wedding-date" dateTime={eventDate("wedding")}>{longDate.format(new Date(eventDate("wedding")))}</time> · {eventTime("wedding")} IST</p>
+                  <p className="event-date"><time id="wedding-date" dateTime={eventDate("wedding")}>{longDate.format(new Date(eventDate("wedding")))}</time> · {eventTime("wedding")} onwards</p>
                   <p className="event-venue">{content.weddingVenue}</p>
                   <p>{content.weddingDetails}</p>
                 </div>
@@ -219,9 +214,21 @@ export default async function WeddingPage() {
         </section>
 
         <section className="countdown" id="countdown" aria-labelledby="countdown-heading">
-          <h2 id="countdown-heading">Counting the days</h2>
-          <p className="countdown-time" hidden><strong></strong> <span></span></p>
-          <p>Until the wedding on {shortDate.format(new Date(eventDate("wedding")))} at {eventTime("wedding")} IST</p>
+          <picture className="countdown-landscape" aria-hidden="true">
+            <source media="(max-aspect-ratio: 1/1)" srcSet="/assets/mandap-portrait.webp" />
+            <img src="/assets/mandap-wide.webp" width="1600" height="900" alt="" loading="lazy" decoding="async" />
+          </picture>
+          <div className="countdown-content">
+            <h2 id="countdown-heading">Counting the days</h2>
+            <p className="countdown-time" hidden={weddingRemaining <= 0}>
+              <strong className="countdown-number">{weddingDays || "<1"}</strong>
+              <span className="countdown-unit">{weddingDays > 1 ? "days to go" : "day to go"}</span>
+            </p>
+            <p className="countdown-celebrate" hidden={weddingRemaining > 0}>Our wedding day is here</p>
+            <CeremonyOrnament kind="tilak" />
+            <p className="countdown-date"><time dateTime={content.weddingAt.slice(0, 10)}>{shortDate.format(new Date(eventDate("wedding")))}</time></p>
+            <span className="countdown-glints" aria-hidden="true"><i /><i /><i /></span>
+          </div>
         </section>
 
         <section className="rsvp" id="rsvp" aria-labelledby="rsvp-heading">
@@ -243,12 +250,32 @@ export default async function WeddingPage() {
         <span className="music-icon" aria-hidden="true">♪</span>
         <span className="music-label" aria-hidden="true">Play music</span>
       </button>
-      <Script src="/wedding.js?v=19" strategy="afterInteractive" />
-      <Script src="/guest-guide.js?v=2" strategy="afterInteractive" />
+      <Script src="/wedding.js?v=23" strategy="afterInteractive" />
+      <Script src="/guest-guide.js?v=3" strategy="afterInteractive" />
     </>
   );
 }
 
 function MandapLayers() {
   return <div className="mandap-layers" aria-hidden="true"><i /><i /><i /></div>;
+}
+
+
+function StoryDateSparkles() {
+  return (
+    <div className="story-sparkles" aria-hidden="true">
+      {[0, 1, 2].map((index) => (
+        <svg key={index} className="story-spark" viewBox="0 0 120 120" fill="none" focusable="false">
+          <g className="story-spark-burst" stroke="currentColor" strokeLinecap="round" strokeWidth="1.35">
+            <path d="M60 24v13M60 83v13M24 60h13m46 0h13M35 35l9 9m32 32 9 9m0-50-9 9M44 76l-9 9" />
+            <path d="M19 46h.2m80 22h.2M48 18h.2m23 82h.2M28 91h.2m64-62h.2" strokeWidth="2.9" />
+          </g>
+          <g fill="currentColor">
+            <path d="M60 48q2.3 10 12 12-9.7 2-12 12-2.3-10-12-12 9.7-2 12-12ZM22 18q1.3 5.7 7 7-5.7 1.3-7 7-1.3-5.7-7-7 5.7-1.3 7-7Zm72 65q1 4.7 6 6-5 1.3-6 6-1-4.7-6-6 5-1.3 6-6Z" />
+            <circle cx="34" cy="53" r="1.4" /><circle cx="66" cy="36" r="1.6" /><circle cx="81" cy="71" r="1.65" /><circle cx="46" cy="76" r="1.6" />
+          </g>
+        </svg>
+      ))}
+    </div>
+  );
 }

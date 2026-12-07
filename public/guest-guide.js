@@ -1,22 +1,38 @@
-const weddingTime = new Date(document.querySelector("#wedding-date").dateTime).getTime();
-const countdown = document.querySelector(".countdown-time");
-const daysLabel = countdown.querySelector("strong");
-const clockLabel = countdown.querySelector("span");
+const weddingTime = Date.parse(document.querySelector("#wedding-date").dateTime);
+const countdownSection = document.querySelector("#countdown");
+const countdown = countdownSection.querySelector(".countdown-time");
+const daysLabel = countdown.querySelector(".countdown-number");
+const unitLabel = countdown.querySelector(".countdown-unit");
+const celebration = countdownSection.querySelector(".countdown-celebrate");
+const day = 86_400_000;
+let countdownTimer;
 
 function renderCountdown() {
-  const seconds = Math.max(0, Math.ceil((weddingTime - Date.now()) / 1000));
-  if (seconds === 0) {
-    countdown.hidden = true;
-    return;
-  }
+  window.clearTimeout(countdownTimer);
+  const remaining = weddingTime - Date.now();
+  if (!Number.isFinite(remaining)) return;
+  const started = remaining <= 0;
+  countdown.hidden = started;
+  celebration.hidden = !started;
+  if (started) return;
 
-  const days = Math.floor(seconds / 86400);
-  const hours = Math.floor(seconds / 3600) % 24;
-  const minutes = Math.floor(seconds / 60) % 60;
-  daysLabel.textContent = `${days} ${days === 1 ? "day" : "days"}`;
-  clockLabel.textContent = `${hours}h ${minutes}m ${seconds % 60}s`;
-  countdown.hidden = false;
-  window.setTimeout(renderCountdown, 1000);
+  const days = Math.floor(remaining / day);
+  daysLabel.textContent = days ? String(days) : "<1";
+  unitLabel.textContent = days > 1 ? "days to go" : "day to go";
+  // Update at the next displayed-day boundary, not once per second.
+  const untilChange = days ? remaining - days * day + 20 : remaining + 20;
+  countdownTimer = window.setTimeout(renderCountdown, Math.max(20, untilChange));
 }
 
 renderCountdown();
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) renderCountdown();
+});
+if ("IntersectionObserver" in window) {
+  const reveal = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting || entry.intersectionRatio < .26) return;
+    countdownSection.setAttribute("data-countdown-entered", "");
+    reveal.disconnect();
+  }, { threshold: .26 });
+  reveal.observe(countdownSection);
+}

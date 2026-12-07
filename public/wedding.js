@@ -17,7 +17,10 @@ const photoScenes = Array.from(document.querySelectorAll(".photo-scene"), (secti
   section,
   panel: section.querySelector(".photo-stage"),
 }));
+const storyPanel = document.querySelector("#story .photo-stage");
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+const storyFireworks = createStoryFireworks(storyPanel.querySelector(".story-fireworks"));
+
 if ("IntersectionObserver" in window) {
   const ceremonyObserver = new IntersectionObserver((entries) => {
     for (const entry of entries) {
@@ -72,7 +75,13 @@ function renderPhotoScenes(viewportHeight) {
   const availableHeight = Math.max(1, viewportHeight - dockTop);
   for (const { section, panel } of photoScenes) {
     const bounds = section.getBoundingClientRect();
-    if (bounds.bottom <= 0 || bounds.top >= viewportHeight) continue;
+    if (bounds.bottom <= 0 || bounds.top >= viewportHeight) {
+      if (panel === storyPanel) {
+        panel.removeAttribute("data-date-reveal");
+        storyFireworks.show(false);
+      }
+      continue;
+    }
     const panelHeight = panel.offsetHeight;
     const reveal = ease(0.18, 0.86, 1 - (bounds.top - dockTop) / availableHeight);
     const progress = pinnedProgress(bounds, panelHeight, dockTop);
@@ -92,7 +101,9 @@ function renderPhotoScenes(viewportHeight) {
       panel.style.setProperty("--story-names-shift", `${16 * (1 - namesIn) - 28 * namesOut}px`);
       panel.style.setProperty("--story-date-rise", ease(0.61, 0.94, progress));
       panel.style.setProperty("--story-date-alpha", ease(0.64, 0.80, progress));
-      panel.toggleAttribute("data-date-reveal", progress >= 0.63);
+      const dateVisible = progress >= .69 && panel.getBoundingClientRect().bottom > viewportHeight * .53;
+      panel.toggleAttribute("data-date-reveal", dateVisible);
+      storyFireworks.show(dateVisible);
     }
   }
 }
@@ -191,6 +202,7 @@ function updateMotionPreference() {
 
     cancelAnimationFrame(frame);
     frame = 0;
+    storyFireworks.show(false);
     for (const layer of sceneLayers) {
       layer.removeAttribute("style");
       layer.removeAttribute("data-date-reveal");
@@ -220,19 +232,264 @@ function reflectMusicPlayback() {
   musicLabel.textContent = playing ? "Pause music" : "Play music";
 }
 
+const musicPauseKey = "wedding-music-paused";
+const musicGestures = ["pointerup", "touchend", "click", "keydown"];
+let musicPausedByGuest = false;
+try { musicPausedByGuest = sessionStorage.getItem(musicPauseKey) === "yes"; } catch {}
+
+function rememberMusicPause(paused) {
+  musicPausedByGuest = paused;
+  try {
+    if (paused) sessionStorage.setItem(musicPauseKey, "yes");
+    else sessionStorage.removeItem(musicPauseKey);
+  } catch {}
+}
+
+function stopAwaitingMusicGesture() {
+  for (const type of musicGestures) document.removeEventListener(type, startMusicOnGesture, true);
+}
+
+function startMusic() {
+  return weddingMusic.play().then(stopAwaitingMusicGesture, reflectMusicPlayback);
+}
+
+function startMusicOnGesture(event) {
+  if (!event.isTrusted || musicPausedByGuest || musicToggle.contains(event.target)) return;
+  if (event.type === "keydown" && (event.repeat || event.key === "Escape" ||
+      event.altKey || event.ctrlKey || event.metaKey || ["Tab", "Shift", "Control", "Alt", "Meta"].includes(event.key))) return;
+  // Keep play() in this trusted event so mobile browsers can allow audible playback.
+  if (weddingMusic.paused) startMusic();
+}
+
 weddingMusic.volume = 0.4;
-weddingMusic.addEventListener("play", reflectMusicPlayback);
+weddingMusic.addEventListener("play", () => {
+  stopAwaitingMusicGesture();
+  reflectMusicPlayback();
+});
 weddingMusic.addEventListener("pause", reflectMusicPlayback);
 weddingMusic.addEventListener("error", () => {
+  stopAwaitingMusicGesture();
   musicToggle.disabled = true;
   musicToggle.setAttribute("aria-label", "Music unavailable");
   musicLabel.textContent = "Music unavailable";
 });
 musicToggle.addEventListener("click", () => {
+  stopAwaitingMusicGesture();
   if (weddingMusic.paused) {
-    weddingMusic.play().catch(reflectMusicPlayback);
+    rememberMusicPause(false);
+    startMusic();
   } else {
+    rememberMusicPause(true);
     weddingMusic.pause();
   }
 });
 musicToggle.hidden = false;
+if (!musicPausedByGuest) {
+  for (const type of musicGestures) {
+    document.addEventListener(type, startMusicOnGesture, { capture: true, passive: true });
+  }
+  startMusic();
+}
+
+function createStoryFireworks(canvas) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return { show() {} };
+  // Keep the spark tips golden; the falling embers borrow the meadow's petal tones.
+  const gold = ["#92531c", "#e9a33e", "#fff2bf"];
+  const cosmos = ["#9c5064", "#df8ea6", gold[2]];
+  const ivory = ["#947153", "#ecd5aa", gold[2]];
+  const crackleGold = ["#a15a20", "#f2b74a", "#fff6d0"];
+  const random = (min, max) => min + Math.random() * (max - min);
+  const band = [[7, 8], [4, 5], [7, 8], [2, 3]];
+  const rockets = [], embers = [], cores = [], queue = [];
+  let width = 0, height = 0, ratio = 1, skyTop = 0, scale = 1;
+  let frameId = 0, previous = 0, clock = 0, nextVolley = 0;
+  let shown = false, volleyIndex = 0, lastCount = 0;
+
+  function measure() {
+    const rect = canvas.getBoundingClientRect();
+    const newWidth = Math.round(rect.width);
+    const newHeight = Math.round(rect.height);
+    const newRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    skyTop = Math.max(0, masthead.getBoundingClientRect().bottom + 10 - rect.top);
+    if (newWidth > 0 && newHeight > 0 &&
+        (newWidth !== width || newHeight !== height || newRatio !== ratio)) {
+      [width, height, ratio] = [newWidth, newHeight, newRatio];
+      scale = Math.max(.64, Math.min(1.35, width / 720));
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+  }
+
+  function scheduleVolley() {
+    // Alternate crowd-pleasing volleys with quieter ones, varying the actual count.
+    const [low, high] = band[volleyIndex++ % band.length];
+    let count = Math.random() < .5 ? low : high;
+    if (count === lastCount) count = count === low ? high : low;
+    lastCount = count;
+    let offset = 0;
+    const flip = Math.random() < .5;
+    const crackleIndex = Math.floor(random(1, count));
+    for (let i = 0; i < count; i++) {
+      const side = (i % 2 === 0) === flip ? -1 : 1;
+      // Keep most blooms beside the date; a few higher ones cross the open center.
+      const middle = i > 3 && Math.random() < .35;
+      const x = middle ? random(.32, .68) : .5 + side * random(.23, .39);
+      queue.push({
+        at: clock + offset, x, middle,
+        colors: i % 5 === 1 ? cosmos : i % 5 === 3 ? ivory : gold,
+        crackles: i === crackleIndex || (i > 0 && Math.random() < .24),
+      });
+      offset += random(.12, .33);
+    }
+    nextVolley = clock + offset + random(.65, 1.3);
+  }
+
+  function launch(shot) {
+    const y0 = height * .604;
+    const lowerSky = height * .49;
+    const yMin = Math.min(lowerSky - 10, skyTop + 23 * scale);
+    const skyDepth = Math.max(14, lowerSky - yMin);
+    const finalY = yMin + skyDepth * (shot.middle ? random(.18, .43) : random(.23, .82));
+    const finalX = shot.x * width;
+    rockets.push({
+      t: 0, life: random(.51, .97),
+      x0: finalX + random(-.105, .105) * width, y0, finalX, finalY,
+      colors: shot.colors, crackles: shot.crackles, trail: [],
+    });
+  }
+
+  function explode(rocket) {
+    const large = random(.68, 1.38);
+    const size = scale * large;
+    const count = Math.round(25 + large * 17);
+    const phase = random(0, Math.PI * 2);
+    cores.push({ x: rocket.finalX, y: rocket.finalY, age: 0, radius: 13 * size });
+    for (let i = 0; i < count; i++) {
+      const angle = phase + i / count * Math.PI * 2 + random(-.09, .09);
+      const speed = random(36, 102) * size;
+      const fork = rocket.crackles && i % 3 === 0;
+      embers.push({
+        x: rocket.finalX, y: rocket.finalY,
+        vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        age: 0, life: random(1.3, 2.6), weight: random(.85, 1.75) * scale,
+        colors: rocket.colors, phase: random(0, 6.28), forkAt: fork ? random(.22, .57) : Infinity,
+      });
+    }
+    if (embers.length > 420) embers.splice(0, embers.length - 420);
+  }
+
+  function forkSparks(ember) {
+    const direction = Math.atan2(ember.vy, ember.vx);
+    const turns = [-.82, -.31, .32, .83];
+    for (const turn of turns) {
+      const angle = direction + turn + random(-.14, .14);
+      const speed = random(31, 62) * scale;
+      embers.push({
+        x: ember.x, y: ember.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        age: 0, life: random(.24, .55), weight: random(.9, 1.65) * scale,
+        colors: crackleGold, phase: random(0, 6.28),
+        forkAt: Infinity, jagged: true,
+      });
+    }
+  }
+
+  function streak(x0, y0, x1, y1, color, opacity, weight) {
+    ctx.globalAlpha = opacity;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = weight;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+  }
+
+  function tick(now) {
+    const dt = previous ? Math.min((now - previous) / 1000, .034) : 0;
+    previous = now;
+    clock += dt;
+    if (clock >= nextVolley) scheduleVolley();
+    while (queue.length && queue[0].at <= clock) launch(queue.shift());
+
+    ctx.clearRect(0, 0, width, height);
+    ctx.lineCap = "round";
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i];
+      r.t += dt;
+      const p = Math.min(1, r.t / r.life);
+      if (p >= 1) { explode(r); rockets.splice(i, 1); continue; }
+      const lift = 1 - (1 - p) ** 1.62;
+      const x = r.x0 + (r.finalX - r.x0) * p ** 1.35;
+      const y = r.y0 + (r.finalY - r.y0) * lift;
+      r.trail.push([x, y]);
+      if (r.trail.length > 8) r.trail.shift();
+      for (let j = 1; j < r.trail.length; j++) {
+        const [ax, ay] = r.trail[j - 1], [bx, by] = r.trail[j];
+        streak(ax, ay, bx, by, gold[1], .75 * j / r.trail.length, (1 + j * .2) * scale);
+      }
+      streak(x, y + 3 * scale, x, y, gold[0], 1, 3.7 * scale);
+      streak(x, y + 2 * scale, x, y, gold[2], 1, 1.95 * scale);
+    }
+
+    for (let i = cores.length - 1; i >= 0; i--) {
+      const core = cores[i];
+      core.age += dt;
+      if (core.age >= .16) { cores.splice(i, 1); continue; }
+      const radius = core.radius * (1 + core.age * 3);
+      const glow = ctx.createRadialGradient(core.x, core.y, 0, core.x, core.y, radius);
+      glow.addColorStop(0, gold[2]);
+      glow.addColorStop(.26, "#ffd377a1");
+      glow.addColorStop(1, "#ffc86400");
+      ctx.fillStyle = glow;
+      ctx.globalAlpha = .78 * (1 - core.age / .16);
+      ctx.fillRect(core.x - radius, core.y - radius, radius * 2, radius * 2);
+    }
+
+    const gravity = 32 * scale;
+    const damping = Math.exp(-1.42 * dt);
+    for (let i = embers.length - 1; i >= 0; i--) {
+      const e = embers[i];
+      e.age += dt;
+      if (e.age >= e.life) { embers.splice(i, 1); continue; }
+      e.x += e.vx * dt;
+      e.y += e.vy * dt;
+      e.vx *= damping;
+      e.vy = e.vy * damping + gravity * dt;
+      if (e.age >= e.forkAt) { forkSparks(e); e.forkAt = Infinity; }
+      const fade = (1 - e.age / e.life) ** .72;
+      const shimmer = .9 + .1 * Math.sin(e.phase + e.age * 9);
+      const tail = e.jagged ? .16 : e.age < .25 ? .12 : .19;
+      const x0 = e.x - e.vx * tail, y0 = e.y - e.vy * tail;
+      if (e.jagged) {
+        const kink = Math.sin(e.phase) * 3.5 * scale;
+        const midX = (x0 + e.x) * .5 + kink, midY = (y0 + e.y) * .5 - kink * .65;
+        streak(x0, y0, midX, midY, e.colors[1], fade * .82, e.weight * 1.6);
+        streak(midX, midY, e.x, e.y, e.colors[0], fade, e.weight * 1.6);
+        streak(midX, midY, e.x, e.y, e.colors[2], fade * .9, e.weight * .63);
+      } else {
+        streak(x0, y0, e.x, e.y, e.colors[1], fade * .64, e.weight * 2.45);
+        streak(x0, y0, e.x, e.y, e.colors[0], fade * shimmer, e.weight);
+        streak(e.x - e.vx * .025, e.y - e.vy * .025, e.x, e.y, e.colors[2], fade, Math.max(.65, e.weight * .6));
+      }
+    }
+    if (embers.length > 420) embers.splice(0, embers.length - 420);
+    ctx.globalAlpha = 1;
+    frameId = requestAnimationFrame(tick);
+  }
+
+  function stop() {
+    cancelAnimationFrame(frameId);
+    frameId = previous = clock = nextVolley = 0;
+    rockets.length = embers.length = cores.length = queue.length = 0;
+    ctx.clearRect(0, 0, width, height);
+  }
+
+  function sync() {
+    if (!shown || document.hidden) { if (frameId) stop(); return; }
+    measure();
+    if (!frameId) frameId = requestAnimationFrame(tick);
+  }
+  document.addEventListener("visibilitychange", sync);
+  return { show(visible) { shown = visible; sync(); } };
+}

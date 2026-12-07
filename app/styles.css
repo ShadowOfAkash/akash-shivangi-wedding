@@ -439,16 +439,38 @@ h2 { font-size: clamp(2.7rem, 5.2vw, 4.75rem); line-height: 1; margin: 0; }
   top: 59%;
   left: 50%;
   width: max-content;
-  max-width: calc(100cqw - 1rem);
-  transform: translate(-50%, calc((168% + 7cqh) * -1 * var(--story-date-rise, 1)));
+  max-width: calc(100cqw - 1.4rem);
+  display: grid;
+  justify-items: center;
+  gap: clamp(.23rem, 1cqh, .75rem);
+  transform: translate(-50%, calc((112% + 7cqh) * -1 * var(--story-date-rise, 1)));
   opacity: var(--story-date-alpha, 1);
-  color: var(--rose);
   text-align: center;
-  white-space: nowrap;
-  font: 500 clamp(3.4rem, 8.2vw, 8.1rem)/1.06 var(--serif);
-  letter-spacing: -.04em;
-  text-shadow: 0 1px 12px #fff4e6e0, 0 2px 26px #fff0dcc9;
+  color: var(--stationery-rose);
+  text-shadow: 0 1px 8px #fff8ee, 0 2px 22px #fff3e4;
 }
+.story-date time {
+  white-space: nowrap;
+  font: 700 clamp(2rem, min(9.8cqw, 11cqh), 7.5rem)/.98 var(--serif);
+  letter-spacing: -.045em;
+}
+.story-date-kicker {
+  font: 400 clamp(1.45rem, min(6cqw, 5.2cqh), 3.25rem)/1.1 var(--script);
+}
+.story-date-rule {
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  color: #8c5e36;
+  font-size: clamp(.58rem, 1.25cqh, .92rem);
+}
+.story-date-rule::before, .story-date-rule::after {
+  content: "";
+  width: clamp(1.1rem, 5cqw, 3.3rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.story-date-rule::after { transform: scaleX(-1); }
 .has-scroll-journey .story-scene .photo-stage {
   --story-names-alpha: 0;
   --story-date-alpha: 0;
@@ -460,45 +482,24 @@ html:not(.has-scroll-journey) .story-date {
   transform: translateX(-50%);
 }
 
-.story-sparkles {
+.story-fireworks {
   position: absolute;
   z-index: 1;
-  inset: 0;
+  top: 0;
+  left: 50%;
+  width: 100cqw;
+  height: 100%;
+  transform: translateX(-50%);
   pointer-events: none;
+  visibility: hidden;
 }
-.story-spark {
-  position: absolute;
-  display: block;
-  width: clamp(5.5rem, 23cqw, 14rem);
-  height: auto;
-  opacity: 0;
-  color: #d28a39;
-  filter: drop-shadow(0 0 5px #fff7d9);
-  left: calc(50% + var(--spark-x));
-  top: var(--spark-y);
+[data-date-reveal] .story-fireworks { visibility: visible; }
+@media (max-height: 480px) and (orientation: landscape) {
+  .story-date { transform: translate(-50%, calc((100% + 2.5cqh) * -1 * var(--story-date-rise, 1))); }
 }
-.story-spark:nth-child(1) { --spark-x: -31cqw; --spark-y: 47%; --spark-delay: .04s; }
-.story-spark:nth-child(2) { --spark-x: 30cqw; --spark-y: 48%; --spark-delay: .18s; color: #ce7893; }
-.story-spark:nth-child(3) { --spark-x: 10cqw; --spark-y: 37%; --spark-delay: .42s; width: clamp(3rem, 13cqw, 8rem); color: #ab7650; }
-.has-scroll-journey [data-date-reveal] .story-spark {
-  animation: story-spark-rise 1.7s var(--spark-delay) ease-out both;
+@media (prefers-reduced-motion: reduce) {
+  .story-fireworks { display: none; }
 }
-.has-scroll-journey [data-date-reveal] .story-spark-burst {
-  animation: story-spark-bloom 1.07s calc(var(--spark-delay) + .2s) ease-out both;
-  transform-origin: center;
-}
-@keyframes story-spark-rise {
-  0% { opacity: 0; transform: translate(-50%, 27%) scale(.25); }
-  29% { opacity: .94; }
-  64% { opacity: .64; }
-  100% { opacity: 0; transform: translate(-50%, -79%) scale(1.2); }
-}
-@keyframes story-spark-bloom {
-  from { opacity: 0; transform: scale(.38); }
-  31% { opacity: 1; }
-  to { opacity: 0; transform: scale(1.08); }
-}
-@media (prefers-reduced-motion: reduce) { .story-sparkles { display: none; } }
 
 .story-foreground {
   z-index: 2;
@@ -515,7 +516,8 @@ html:not(.has-scroll-journey) .story-date {
 
 .story-copy {
   --story-names-top: clamp(1.6rem, 7svh, 5rem);
-  --story-names-rest: calc(var(--story-view-top) + var(--story-names-top) + 6cqh);
+  --story-names-breathing-room: clamp(.9rem, 4.2svh, 2.25rem);
+  --story-names-rest: calc(var(--story-view-top) + var(--story-names-top) + 6cqh + var(--story-names-breathing-room));
   position: absolute;
   z-index: 1;
   top: var(--story-names-rest);
@@ -535,10 +537,6 @@ html:not(.has-scroll-journey) .story-date {
 .story-copy p span { display: block; font-weight: 650; }
 .story-joiner { color: #526344; font: italic 2rem/1 var(--serif); }
 
-.schedule-intro { padding: clamp(1.75rem, 6vw, 4rem) 1rem; text-align: center; }
-.schedule-intro h2 { font-size: clamp(2.2rem, 4vw, 3.4rem); }
-.schedule-intro nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1.4rem; margin-top: 1rem; }
-.schedule-intro a { padding-block: .35rem; text-underline-offset: .3em; }
 
 .haldi-scene { --photo-position: 54% center; --event-accent: #bd9c46; }
 .mehndi-scene { --photo-position: 37% center; --event-accent: #80935e; }
@@ -949,7 +947,6 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
   .story-copy h2 { line-height: 1.18; }
   .story-copy p span { display: inline; }
   .story-copy p { text-wrap: balance; }
-  .story-date { font-size: clamp(2.1rem, 11.2vw, 5.2rem); }
   .mandap-layers { display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
   .mandap-layers i {
     position: absolute; inset: 0 0 -28px;
@@ -959,9 +956,6 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
   .mandap-layers i:first-child { --depth: -4px; background-image: url('/assets/mandap-layers/sky.png'); }
   .mandap-layers i:nth-child(2) { --depth: -13px; background-image: url('/assets/mandap-layers/hills.png'); }
   .mandap-layers i:last-child { --depth: -26px; background-image: url('/assets/mandap-layers/meadow.png'); }
-  .schedule-intro { background: linear-gradient(#f6f1e8ed, #f6f1e8d9), url('/assets/meadow/haldi-yellow.webp') center/cover; }
-  .schedule-intro nav { gap: .5rem; }
-  .schedule-intro a { padding: .6rem; }
   .travel { min-height: calc(100svh - var(--wedding-header-clearance)); }
   .travel .content-width, .event-scene .scene-copy { width: min(calc(100% - 4rem), 72rem); }
   .rsvp { padding-inline: 2rem; }
@@ -976,7 +970,6 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
   .names-joiner { display: inline; margin-inline: .15em; }
   .story-copy { grid-template-columns: 1fr auto 1fr; }
   .story-copy h2 { font-size: 1.6rem; }
-  .story-date { font-size: clamp(2.1rem, 8svh, 3.1rem); }
 }
 
 
@@ -1026,17 +1019,6 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
   margin: 0 0 .65rem; color: var(--stationery-bronze); font-size: .72rem;
   line-height: 1.4; font-weight: 750; letter-spacing: .17em; text-transform: uppercase;
 }
-.schedule-intro {
-  background: radial-gradient(ellipse at top, #fffaf1, transparent 85%), #f3e7d8;
-  border-bottom: 1px solid var(--line);
-}
-.schedule-intro nav { gap: .5rem; margin-top: 1.4rem; }
-.schedule-intro a {
-  display: inline-grid; place-items: center; min-height: 44px; padding: .4rem .95rem;
-  border: 1px solid #b69074; border-radius: 999px; color: var(--stationery-rose);
-  background: #fffbf3ed; text-decoration: none;
-}
-.schedule-intro a:hover { background: #f4dfd0; }
 
 .event-scene { border-top: none; }
 .event-scene .photo-stage { display: grid; align-items: end; }
@@ -1056,19 +1038,33 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
 .travel-destination { border: 1px solid #b6907460; }
 .travel-destination::before { background: linear-gradient(145deg, #faefe1ec, #faefe192 35%, transparent 70%); }
 .travel-note { border-color: var(--line); background: #f5e7d9; }
-.rsvp { background: #f2e4d5; }
-.rsvp::before { background: linear-gradient(#f8ecdedf 5%, #f8ecde84 52%, #412a2f4d); }
+.rsvp { background: linear-gradient(170deg, #c9c9e9, #e8d8e5 68%, #dfbfaf); }
+.rsvp::before {
+  background: linear-gradient(180deg, #f7e6e441 3%, #f6dce528 48%, transparent 79%, #412a2f30);
+}
 .rsvp-background { filter: none; }
 .rsvp-intro { margin-bottom: 1.25rem; }
+.rsvp-intro h2 { text-shadow: 0 1px 12px #fbeaf5a6; }
 .rsvp-form {
-  width: min(100%, 29rem); gap: .75rem;
-  border-top: 3px solid #b98250; border-radius: .6rem .6rem 1rem 1rem;
-  background: var(--card); box-shadow: 0 12px 36px #2a1e2529;
+  width: min(100%, 29rem);
+  gap: .75rem;
+  border: 1px solid #fff2f2ab;
+  border-radius: 1.35rem;
+  color: #35282f;
+  background: #e7d9e9ee;
+  box-shadow: 0 16px 42px #39213a26, inset 0 1px 0 #fff6ed66;
 }
 .rsvp-form .rsvp-field input {
-  min-height: 44px; padding: .62rem .75rem; border-color: #a7927d; font-size: 1rem;
+  min-height: 44px;
+  padding: .62rem .75rem;
+  border-color: #6846596e;
+  border-radius: .65rem;
+  font-size: 1rem;
+  background: #f7eaf260;
 }
-.rsvp-form input::placeholder { color: #756658; }
+.rsvp-form .rsvp-field input:focus { background: #faeef384; }
+.rsvp-form input::placeholder { color: #58444f; }
+.rsvp-form .rsvp-instructions, .rsvp-form .rsvp-status { color: #503942; }
 .primary-button { justify-self: stretch; min-height: 48px; border-color: var(--stationery-rose); }
 .primary-button:disabled { opacity: .72; cursor: default; }
 .footer { background: #3b2b2c; padding-block: 2rem; }
@@ -1137,23 +1133,17 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
 .intro-caption, .music-toggle { font-family: var(--ui-font); }
 
 @media (max-height: 650px) and (max-width: 767px) {
+  .story-copy { --story-names-breathing-room: clamp(.5rem, 2.4svh, 1.05rem); }
   .story-copy .family-caption { margin-top: .22rem; }
   .story-copy .family-names { line-height: 1.26; }
   .story-copy .family-role { margin-bottom: .15rem; }
 }
 @media (max-height: 480px) and (orientation: landscape) {
+  .story-copy { --story-names-breathing-room: clamp(.45rem, 2.2svh, .8rem); }
   .story-copy .family-names { font-size: clamp(.78rem, 3.8svh, .98rem); }
 }
 
 
-@media (max-width: 480px) {
-  .schedule-intro nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: min(100%, 22rem);
-    margin-inline: auto;
-  }
-}
 
 
 /* Full-bleed chapters. Keep the focal scene below the invitation card on phones. */
@@ -1177,7 +1167,8 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
   align-items: start;
   align-content: start;
   min-height: calc(100svh - var(--wedding-header-clearance));
-  padding: clamp(1rem, 3.4svh, 2.65rem) clamp(1.15rem, 5vw, 5rem) 2rem;
+  --ceremony-copy-top: clamp(2.4rem, 7.5svh, 4.8rem);
+  padding: var(--ceremony-copy-top) clamp(1.15rem, 5vw, 5rem) 2rem;
   background: var(--ceremony-fallback);
 }
 .event-scene .photo-stage::before { content: none; }
@@ -1201,14 +1192,14 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at var(--ceremony-wash-x, 16%) 2%, #fff7edeb 0%, #fff2eac4 21%, #fff1e751 42%, transparent 68%),
+    radial-gradient(ellipse at var(--ceremony-wash-x, 16%) 12%, #fff7edeb 0%, #fff2eac4 20%, #fff1e751 39%, transparent 65%),
     linear-gradient(180deg, transparent 89%, #3c282924);
   z-index: 1;
 }
 .event-scene .scene-copy {
   z-index: 1;
   justify-self: start;
-  width: min(100%, 34rem);
+  width: min(100%, 38rem);
   margin: 0;
   padding: 0;
   opacity: 1;
@@ -1233,8 +1224,8 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
 .event-scene .event-body h2 {
   color: var(--title-ink);
   font-family: var(--script);
-  font-size: clamp(3.4rem, min(6.5vw, 12svh), 6.7rem);
-  line-height: 1.04;
+  font-size: clamp(3.9rem, min(7.5vw, 13.25svh), 8rem);
+  line-height: 1.02;
   padding-block: .08em .04em;
   margin: 0;
   letter-spacing: 0;
@@ -1275,10 +1266,29 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
 }
 @supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
   .rsvp-form {
-    -webkit-backdrop-filter: blur(14px) saturate(120%);
-    backdrop-filter: blur(14px) saturate(120%);
+    background: linear-gradient(145deg, #f2ddeb65 0%, #dfd3ee44 55%, #dfbdcf64 100%);
+    -webkit-backdrop-filter: blur(16px) saturate(108%);
+    backdrop-filter: blur(16px) saturate(108%);
   }
-  .rsvp-form { background: #fff7e9e3; }
+}
+@media (max-aspect-ratio: 3/4) {
+  .rsvp-background { mask-image: linear-gradient(transparent, #000 23%); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .rsvp-form {
+    background: #e7d9e9;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  .rsvp-form {
+    border-color: CanvasText;
+    color: CanvasText;
+    background: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* Three independent planes: smaller, slower blooms recede behind the foreground. */
@@ -1310,14 +1320,23 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
   100% { opacity: 0; transform: translate3d(-50%, calc(-50% - var(--travel)), 0) rotate(121deg); }
 }
 
+/* The wide mandap artwork has a lower cloud pocket to the left of its canopy. */
+@media (min-aspect-ratio: 1/1) {
+  .wedding-scene .photo-stage { --ceremony-copy-top: clamp(2rem, 6.25svh, 4.2rem); }
+  .wedding-scene .scene-copy { max-width: min(33vw, 30rem); }
+}
 @media (max-aspect-ratio: 1/1) {
-  .event-scene .photo-stage { padding: clamp(.85rem, 2.7svh, 1.6rem) clamp(.85rem, 4.6vw, 1.5rem) 1.2rem; }
+  .event-scene .photo-stage {
+    --ceremony-copy-top: clamp(3rem, 11svh, 7rem);
+    padding: var(--ceremony-copy-top) clamp(.85rem, 4.6vw, 1.5rem) 1.2rem;
+  }
   .event-scene .scene-copy { justify-self: center; width: min(100%, 28rem); }
   .event-scene .event-body { padding: .25rem .15rem; text-align: center; }
-  .event-scene .event-body h2 { font-size: clamp(3rem, 11vw, 5.4rem); }
+  .event-scene .event-body h2 { font-size: clamp(3.65rem, min(16vw, 9svh), 7rem); }
+  .tilak-scene .event-body h2 { font-size: clamp(2.65rem, min(13.1vw, 8.65svh), 6.6rem); }
   .event-scene .ceremony-ornament { margin-inline: auto; }
   .ceremony-art::after {
-    background: linear-gradient(180deg, #fff7efec, #fff4ebba 20%, #fff2ec5c 33%, transparent 49%);
+    background: linear-gradient(180deg, #fff7efde, #fff4ebc9 22%, #fff2ec75 35%, transparent 49%);
   }
   .floral-depth--near .floral-piece { margin-left: -.15rem; }
   .event-scene .event-body .event-date,
@@ -1328,9 +1347,9 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
   .event-scene .scene-copy { width: min(49vw, 29rem); }
 }
 @media (max-height: 550px) and (orientation: landscape) {
-  .event-scene .photo-stage { padding-top: .6rem; }
+  .event-scene .photo-stage { --ceremony-copy-top: clamp(.85rem, 4.5svh, 1.45rem); }
   .event-scene .event-body { padding: .2rem .5rem; }
-  .event-scene .event-body h2 { font-size: clamp(2.05rem, 7.8svh, 3.15rem); }
+  .event-scene .event-body h2 { font-size: clamp(2.3rem, 9.2svh, 3.4rem); }
   .event-scene .event-body p { margin-top: .24rem; font-size: .82rem; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1352,9 +1371,23 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
   .schedule-intro, .travel, .countdown, .rsvp { min-height: 100dvh; }
   .has-scroll-journey .story-scene .photo-stage { top: 0; }
   .story-copy { --story-names-top: max(4svh, calc(var(--wedding-header-clearance) - 3cqh)); }
-  .event-scene .photo-stage { padding-top: calc(var(--wedding-header-clearance) + clamp(.7rem, 2.5svh, 1.45rem)); }
+  .event-scene .photo-stage {
+    padding-top: max(calc(var(--wedding-header-clearance) + 1rem), 17svh);
+  }
+  .wedding-scene .photo-stage {
+    padding-top: max(calc(var(--wedding-header-clearance) + .9rem), 15.7svh);
+  }
   .event-scene .ceremony-photo { inset-block: -8%; }
   .travel, .rsvp { padding-top: calc(var(--wedding-header-clearance) + clamp(.75rem, 2.5svh, 1.5rem)); }
+}
+
+@media (max-height: 550px) and (orientation: landscape) {
+  .has-scroll-journey .event-scene .photo-stage { padding-top: var(--ceremony-copy-top); }
+  @media (max-width: 767px), (pointer: coarse) and (max-width: 960px) {
+    .has-scroll-journey .event-scene .photo-stage {
+      padding-top: calc(var(--wedding-header-clearance) + .7rem);
+    }
+  }
 }
 
 /* The countdown is one quiet beat: a big day count over the invitation meadow. */
@@ -1450,4 +1483,124 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   .countdown[data-countdown-entered] :is(.countdown-content, .countdown-number, .countdown-glints i) { animation: none; }
+}
+
+
+/* Ceremony index: invitation type laid directly on the hero's sky. */
+.schedule-intro {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: min(40rem, 100svh);
+  padding: clamp(2.4rem, 7svh, 5rem) clamp(1.3rem, 6vw, 4rem);
+  background: #d7d9ef;
+  overflow: clip;
+  text-align: center;
+}
+.schedule-clouds,
+.schedule-clouds img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.schedule-clouds { z-index: -2; }
+.schedule-clouds img { object-fit: cover; object-position: center; }
+.schedule-intro::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 46%, #fff7eeaf, #fff5ed52 58%, transparent 94%);
+  pointer-events: none;
+}
+.schedule-itinerary {
+  --title-ink: #66383e;
+  --bloom: #dc8ba7;
+  --bloom-light: #f6cad8;
+  --bloom-center: #c08748;
+  --bloom-shadow: #a65276;
+  width: min(100%, 33rem);
+  color: #4b3235;
+}
+.schedule-itinerary .chapter-kicker { margin: 0 0 .45rem; }
+.schedule-intro h2 {
+  font: 400 clamp(2.7rem, 7vw, 5.3rem)/1.15 var(--script);
+  letter-spacing: 0;
+  margin: 0;
+  padding: .07em .04em .02em;
+}
+.schedule-itinerary .ceremony-ornament { margin: .15rem auto clamp(.8rem, 3svh, 1.55rem); }
+.schedule-list {
+  list-style: none;
+  display: grid;
+  gap: clamp(.13rem, .55svh, .34rem);
+  width: min(100%, 23rem);
+  margin: 0 auto;
+  padding: 0;
+}
+.schedule-intro .schedule-link {
+  --schedule-wash: rgb(255 251 246 / .52);
+  --schedule-pressed: rgb(255 249 243 / .70);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .16rem;
+  min-height: 48px;
+  padding: clamp(.35rem, 1.2svh, .65rem) .55rem;
+  border-radius: .75rem;
+  background-color: transparent;
+  text-align: center;
+  text-decoration: none;
+  color: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgb(255 249 243 / .52);
+  transition: background-color 155ms ease, transform 155ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .schedule-intro .schedule-link:hover {
+    background-color: var(--schedule-wash);
+    transform: scale(.985);
+  }
+}
+.schedule-intro .schedule-link:focus-visible {
+  background-color: var(--schedule-wash);
+  outline-offset: 2px;
+}
+#details:has(#tilak:target) .schedule-link[href="#tilak"],
+#details:has(#haldi:target) .schedule-link[href="#haldi"],
+#details:has(#mehndi:target) .schedule-link[href="#mehndi"],
+#details:has(#wedding:target) .schedule-link[href="#wedding"],
+.schedule-intro .schedule-link:active {
+  background-color: var(--schedule-pressed);
+}
+.schedule-intro .schedule-link:active { transform: scale(.965); }
+.schedule-event-name {
+  padding: .04em .12em 0;
+  font: 400 clamp(1.65rem, 5.8vw, 2.35rem)/1.08 var(--script);
+  color: var(--title-ink);
+}
+.schedule-event-date {
+  font: 400 clamp(.84rem, 2.8vw, 1.04rem)/1.2 var(--reading-serif);
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .schedule-intro .schedule-link { transition: none; }
+  .schedule-intro .schedule-link:is(:active, :hover) { transform: none; }
+}
+@media (max-width: 767px), (pointer: coarse) and (max-width: 960px) and (orientation: landscape) {
+  .schedule-intro {
+    min-height: 100dvh;
+    padding-top: calc(var(--wedding-header-clearance) + 1rem);
+    padding-bottom: 3.8rem;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .schedule-intro h2 { font-size: 2.65rem; }
+  .schedule-itinerary .ceremony-ornament { margin-bottom: .6rem; }
+  .schedule-intro .schedule-link { padding-block: .35rem; }
+  .schedule-event-name { font-size: 1.68rem; }
 }

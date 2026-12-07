@@ -16,7 +16,24 @@ const clock = new Intl.DateTimeFormat("en-IN", { ...timezone, hour: "numeric", m
 
 export async function generateMetadata() {
   const content = await getWeddingContent();
-  return { title: content.siteTitle, description: content.siteDescription };
+  const canonicalUrl = "https://akashwedsshivangi.in/";
+  const title = `${content.firstName} & ${content.secondName} | Wedding Invitation`;
+  const weddingDate = shortDate.format(new Date(content.weddingAt + ":00+05:30"));
+  const description = `Join us for our wedding on ${weddingDate} in ${content.city}. Explore the celebrations and RSVP.`;
+  const image = {
+    url: new URL("/assets/akash-shivangi-wedding-share.jpg", canonicalUrl).href,
+    width: 1200,
+    height: 630,
+    type: "image/jpeg",
+    alt: "Akash and Shivangi’s wedding invitation: 25 January 2027, Kanpur, over a pink flower meadow",
+  };
+  return {
+    title: content.siteTitle,
+    description: content.siteDescription,
+    alternates: { canonical: canonicalUrl },
+    openGraph: { type: "website", url: canonicalUrl, title, description, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
 }
 
 export default async function WeddingPage() {
@@ -106,8 +123,12 @@ export default async function WeddingPage() {
                     </p>
                   </div>
                 </div>
-                <StoryDateSparkles />
-                <time className="story-date" dateTime={content.weddingAt.slice(0, 10)}>{shortDate.format(new Date(eventDate("wedding")))}</time>
+                <canvas className="story-fireworks" aria-hidden="true" />
+                <div className="story-date">
+                  <span className="story-date-kicker">Save the date</span>
+                  <time dateTime={content.weddingAt.slice(0, 10)}>{shortDate.format(new Date(eventDate("wedding")))}</time>
+                  <span className="story-date-rule" aria-hidden="true">✦</span>
+                </div>
                 <img className="story-foreground" src="/assets/meadow/couple.webp" width="1200" height="1200" alt="" loading="lazy" decoding="async" />
               </div>
             </div>
@@ -116,14 +137,27 @@ export default async function WeddingPage() {
 
         <section id="details" aria-labelledby="schedule-heading">
           <header className="schedule-intro">
-            <p className="chapter-kicker">The celebrations</p>
-            <h2 id="schedule-heading">Wedding schedule</h2>
-            <nav aria-label="Ceremonies">
-              <a href="#tilak">{content.tilakName}</a>
-              <a href="#haldi">{content.haldiName}</a>
-              <a href="#mehndi">{content.mehndiName}</a>
-              <a href="#wedding">{content.weddingName}</a>
-            </nav>
+            <picture className="schedule-clouds" aria-hidden="true">
+              <source media="(max-aspect-ratio: 1/1)" srcSet="/assets/schedule-sky-portrait.webp" />
+              <img src="/assets/schedule-sky-wide.webp" width="1130" height="607" alt="" loading="lazy" decoding="async" />
+            </picture>
+            <div className="schedule-itinerary">
+              <p className="chapter-kicker">Wedding itinerary</p>
+              <h2 id="schedule-heading">The Celebrations</h2>
+              <CeremonyOrnament kind="tilak" />
+              <nav aria-label="Ceremonies">
+                <ol className="schedule-list">
+                  {["tilak", "haldi", "mehndi", "wedding"].map((kind) => (
+                    <li key={kind} className={`${kind}-scene`}>
+                      <a className="schedule-link" href={`#${kind}`}>
+                        <span className="schedule-event-name">{content[kind + "Name"]}</span>
+                        <time className="schedule-event-date" dateTime={content[kind + "At"].slice(0, 10)}>{shortDate.format(new Date(eventDate(kind)))}</time>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </div>
           </header>
           <article className="photo-scene event-scene tilak-scene" id="tilak" aria-labelledby="tilak-heading">
             <div className="photo-stage">
@@ -250,7 +284,7 @@ export default async function WeddingPage() {
         <span className="music-icon" aria-hidden="true">♪</span>
         <span className="music-label" aria-hidden="true">Play music</span>
       </button>
-      <Script src="/wedding.js?v=23" strategy="afterInteractive" />
+      <Script src="/wedding.js?v=30" strategy="afterInteractive" />
       <Script src="/guest-guide.js?v=3" strategy="afterInteractive" />
     </>
   );
@@ -258,24 +292,4 @@ export default async function WeddingPage() {
 
 function MandapLayers() {
   return <div className="mandap-layers" aria-hidden="true"><i /><i /><i /></div>;
-}
-
-
-function StoryDateSparkles() {
-  return (
-    <div className="story-sparkles" aria-hidden="true">
-      {[0, 1, 2].map((index) => (
-        <svg key={index} className="story-spark" viewBox="0 0 120 120" fill="none" focusable="false">
-          <g className="story-spark-burst" stroke="currentColor" strokeLinecap="round" strokeWidth="1.35">
-            <path d="M60 24v13M60 83v13M24 60h13m46 0h13M35 35l9 9m32 32 9 9m0-50-9 9M44 76l-9 9" />
-            <path d="M19 46h.2m80 22h.2M48 18h.2m23 82h.2M28 91h.2m64-62h.2" strokeWidth="2.9" />
-          </g>
-          <g fill="currentColor">
-            <path d="M60 48q2.3 10 12 12-9.7 2-12 12-2.3-10-12-12 9.7-2 12-12ZM22 18q1.3 5.7 7 7-5.7 1.3-7 7-1.3-5.7-7-7 5.7-1.3 7-7Zm72 65q1 4.7 6 6-5 1.3-6 6-1-4.7-6-6 5-1.3 6-6Z" />
-            <circle cx="34" cy="53" r="1.4" /><circle cx="66" cy="36" r="1.6" /><circle cx="81" cy="71" r="1.65" /><circle cx="46" cy="76" r="1.6" />
-          </g>
-        </svg>
-      ))}
-    </div>
-  );
 }

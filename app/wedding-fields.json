@@ -58,7 +58,7 @@
   "Tilak": {
     "tilakName": {
       "label": "Event name",
-      "default": "Tilak Ceremony"
+      "default": "Tilak"
     },
     "tilakAt": {
       "label": "Date and time (IST)",
@@ -80,7 +80,7 @@
     },
     "haldiAt": {
       "label": "Date and time (IST)",
-      "default": "2027-01-23T19:00"
+      "default": "2027-01-24T13:00"
     },
     "haldiVenue": {
       "label": "Venue",
@@ -88,7 +88,7 @@
     },
     "haldiDetails": {
       "label": "Description",
-      "default": "An evening of turmeric, teasing and plenty of laughter."
+      "default": "An afternoon of turmeric, teasing and plenty of laughter."
     }
   },
   "Mehndi": {
@@ -98,7 +98,7 @@
     },
     "mehndiAt": {
       "label": "Date and time (IST)",
-      "default": "2027-01-24T19:00"
+      "default": "2027-01-24T15:00"
     },
     "mehndiVenue": {
       "label": "Venue",
@@ -106,7 +106,7 @@
     },
     "mehndiDetails": {
       "label": "Description",
-      "default": "Join both families for mehndi, dholak and an evening of singing."
+      "default": "Join us for the groom’s mehndi, dholak and an afternoon of singing."
     }
   },
   "Wedding": {

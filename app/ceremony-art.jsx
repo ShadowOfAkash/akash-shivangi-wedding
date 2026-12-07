@@ -1,7 +1,7 @@
 const images = {
   tilak: ["tilak-hero-ceremony", "tilak-viewport-portrait", 1440, 960, "A family member applies tilak to the groom beside the bride in a pink cosmos meadow"],
   haldi: ["haldi-yellow", "haldi-viewport-portrait", 1600, 900, "A brass turmeric bowl and golden marigolds beside a seat in a sunlit meadow"],
-  mehndi: ["mehndi-hands", "mehndi-hands-portrait", 1600, 900, "Mehndi-decorated hands beside jasmine, green flowers and a dholak"],
+  mehndi: ["mehndi-green-wide", "mehndi-green-portrait", 1600, 900, "An emerald-draped seat, green hydrangeas, a brass henna bowl and a dholak in a sunlit meadow"],
   wedding: ["wedding-roses", "wedding-viewport-portrait", 1600, 900, "The couple walk under a rose-covered mandap in a flower meadow"],
 };
 

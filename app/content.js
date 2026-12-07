@@ -19,6 +19,9 @@ export const getWeddingContent = cache(async () => {
     const { content } = await response.json();
     return Object.fromEntries(Object.entries(defaults).map(([key, fallback]) => {
       const value = content?.[key];
+      if (key === "tilakName" && typeof value === "string" && /^tilak\s+ceremony$/i.test(value.trim())) {
+        return [key, fallback];
+      }
       const isDateTime = key.endsWith("At");
       const isDay = key.endsWith("Date");
       const valid = typeof value === "string" && value.trim() &&

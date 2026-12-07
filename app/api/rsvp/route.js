@@ -1,5 +1,12 @@
+const productionRsvpHosts = new Set(["akashwedsshivangi.in", "www.akashwedsshivangi.in"]);
+const productionRsvpOrigin = "https://web-production-fb331.up.railway.app";
+
 export async function POST(request) {
-  const origin = process.env.MARRIAGE_MANAGER_URL;
+  // The public Netlify alias uses the same RSVP service as the Railway invite.
+  // Leave local and other preview deployments opt-in.
+  const requestHost = new URL(request.url).hostname;
+  const origin = process.env.MARRIAGE_MANAGER_URL ||
+    (productionRsvpHosts.has(requestHost) ? productionRsvpOrigin : undefined);
   if (!origin) {
     return Response.json({ error: "Online RSVP is unavailable. Please contact your host." }, { status: 503 });
   }

@@ -19,9 +19,13 @@ export const getWeddingContent = cache(async () => {
     const { content } = await response.json();
     return Object.fromEntries(Object.entries(defaults).map(([key, fallback]) => {
       const value = content?.[key];
-      const isDate = key.endsWith("At");
+      const isDateTime = key.endsWith("At");
+      const isDay = key.endsWith("Date");
       const valid = typeof value === "string" && value.trim() &&
-        (!isDate || (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) &&
+        (!isDay || (/^\d{4}-\d{2}-\d{2}$/.test(value) &&
+          Number.isFinite(Date.parse(value)) &&
+          new Date(value).toISOString().slice(0, 10) === value)) &&
+        (!isDateTime || (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) &&
           Number.isFinite(Date.parse(value + ":00+05:30"))));
       return [key, valid ? value : fallback];
     }));

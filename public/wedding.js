@@ -2,7 +2,7 @@ const journey = document.querySelector(".journey");
 const stage = journey.querySelector(".stage");
 const film = stage.querySelector(".mandap-film");
 const poster = stage.querySelector(".mandap-scene");
-const touchLayout = window.matchMedia("(pointer: coarse)");
+const portraitLayout = window.matchMedia("(max-aspect-ratio: 4/5)");
 const connection = navigator.connection;
 const skyWash = stage.querySelector(".sky-wash");
 const arrivalShade = stage.querySelector(".arrival-shade");
@@ -61,10 +61,12 @@ function renderPhotoScenes(viewportHeight) {
     const panelHeight = panel.offsetHeight;
     const reveal = ease(0.18, 0.86, 1 - (bounds.top - navigationHeight) / availableHeight);
     const progress = pinnedProgress(bounds, panelHeight, navigationHeight);
+    const drift = bounds.height > panelHeight + 1 ? 1 - 2 * progress :
+      Math.max(-1, Math.min(1, (bounds.top - navigationHeight) / availableHeight));
 
     panel.style.setProperty("--scene-opacity", reveal);
     panel.style.setProperty("--scene-lift", `${18 * (1 - reveal)}px`);
-    panel.style.setProperty("--scene-drift", `${panelHeight * 0.03 * (1 - 2 * progress)}px`);
+    panel.style.setProperty("--scene-drift", `${panelHeight * 0.03 * drift}px`);
     if (section.id === "story") {
       panel.style.setProperty("--story-names-rise", ease(0.06, 0.56, progress));
       panel.style.setProperty("--story-date-rise", ease(0.48, 0.86, progress));
@@ -77,7 +79,11 @@ function seekFilm() {
 
   const lastFrame = Math.max(0, film.duration - 1 / 24);
   const time = filmProgress * lastFrame;
-  if (Math.abs(film.currentTime - time) >= 1 / 60) film.currentTime = time;
+  if (Math.abs(film.currentTime - time) >= 1 / 60) {
+    film.currentTime = time;
+  } else if (filmProgress > 0 && film.readyState >= 2) {
+    film.setAttribute("data-frame-ready", "");
+  }
 }
 
 function showDecodedFrame() {
@@ -87,9 +93,10 @@ function showDecodedFrame() {
 
 function render() {
   frame = 0;
-  const bounds = journey.getBoundingClientRect();
   const viewportHeight = window.innerHeight;
-  if (!touchLayout.matches) renderPhotoScenes(viewportHeight);
+  if (motionPreference.matches) return;
+  const bounds = journey.getBoundingClientRect();
+  renderPhotoScenes(viewportHeight);
   if (bounds.bottom <= 0 || bounds.top >= viewportHeight) return;
 
   const progress = pinnedProgress(bounds, stage.offsetHeight);
@@ -101,11 +108,13 @@ function render() {
   const messageOpacity = messageReveal * (1 - messageFade);
 
   filmProgress = clamp((progress - 0.025) / 0.975);
-  if (filmProgress > 0 && !film.hasAttribute("src") && poster.complete &&
+  stage.style.setProperty("--slide-shift", Math.min(progress * 5, 1));
+  const source = portraitLayout.matches ? "/assets/mandap-portrait.mp4" : "/assets/mandap-wide.mp4";
+  if (film.getAttribute("src") !== source && poster.complete &&
       !connection?.saveData && !["slow-2g", "2g"].includes(connection?.effectiveType)) {
-    const portrait = window.matchMedia("(max-aspect-ratio: 4/5)").matches;
+    film.removeAttribute("data-frame-ready");
     film.preload = "auto";
-    film.src = portrait ? "/assets/mandap-portrait.mp4" : "/assets/mandap-wide.mp4";
+    film.src = source;
     film.load();
   }
   if (!filmProgress) film.removeAttribute("data-frame-ready");
@@ -145,23 +154,27 @@ function updateMotionPreference() {
 
   if (animate) {
     film.addEventListener("loadedmetadata", seekFilm);
+    film.addEventListener("loadeddata", showDecodedFrame);
     film.addEventListener("seeked", showDecodedFrame);
     window.addEventListener("scroll", scheduleRender, { passive: true });
     window.addEventListener("resize", scheduleRender);
     scheduleRender();
   } else {
     film.removeEventListener("loadedmetadata", seekFilm);
+    film.removeEventListener("loadeddata", showDecodedFrame);
     film.removeEventListener("seeked", showDecodedFrame);
+    stage.style.removeProperty("--slide-shift");
     film.removeAttribute("data-frame-ready");
     if (film.hasAttribute("src")) {
       film.removeAttribute("src");
       film.load();
     }
-    window.removeEventListener("scroll", scheduleRender);
-    window.removeEventListener("resize", scheduleRender);
+
     cancelAnimationFrame(frame);
     frame = 0;
     for (const layer of sceneLayers) layer.removeAttribute("style");
+    window.removeEventListener("scroll", scheduleRender);
+    window.removeEventListener("resize", scheduleRender);
   }
 }
 

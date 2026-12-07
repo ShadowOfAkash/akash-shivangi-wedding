@@ -1,3 +1,4 @@
+import RsvpForm from "./rsvp-form";
 import LanternSky from "./lantern-sky";
 import MandapPoster from "./mandap-poster";
 import { Fragment } from "react";
@@ -30,6 +31,7 @@ export default async function WeddingPage() {
           <div className="stage">
             <div className="scenery">
               <MandapPoster />
+              <MandapLayers />
               <video className="mandap-film" preload="none" muted playsInline aria-hidden="true"></video>
               <div className="clouds" aria-hidden="true">
                 <div className="cloud cloud-near"></div>
@@ -42,11 +44,12 @@ export default async function WeddingPage() {
 
             <header className="masthead">
               <a className="monogram" href="#top" aria-label="Back to the invitation">{Array.from(content.firstName)[0]} <i>&amp;</i> {Array.from(content.secondName)[0]}</a>
-              <img className="masthead-ganesh" src="/assets/ganesh-masthead.png" width="192" height="192" alt="Ganesh Ji" />
+              <span className="masthead-ganesh" role="img" aria-label="Ganesh Ji" />
               <a className="header-rsvp" href="#rsvp">RSVP</a>
             </header>
 
             <div className="invitation">
+              <span className="invitation-rule" aria-hidden="true">✦</span>
               <p className="eyebrow invocation" lang="hi"><span aria-hidden="true">॥</span>{" "}{content.invocation}{" "}<span aria-hidden="true">॥</span></p>
               <h1 id="couple">{content.firstName}{" "}<i className="names-joiner">&amp;</i>{" "}{content.secondName}</h1>
               <p className="hero-date"><time dateTime={content.weddingAt.slice(0, 10)}>{shortDate.format(new Date(eventDate("wedding")))}</time></p>
@@ -91,12 +94,18 @@ export default async function WeddingPage() {
                 <div className="story-copy">
                   <div>
                     <h2>{content.firstFullName}</h2>
-                    <p><span>Son of</span> {content.firstParentOne}<br />and {content.firstParentTwo}</p>
+                    <p className="family-caption">
+                      <span className="family-role">Son of</span>{" "}
+                      <span className="family-names">{content.firstParentOne}<br />and {content.firstParentTwo}</span>
+                    </p>
                   </div>
                   <i className="story-joiner">and</i>
                   <div>
                     <h2>{content.secondFullName}</h2>
-                    <p><span>Daughter of</span> {content.secondParentOne}<br />and {content.secondParentTwo}</p>
+                    <p className="family-caption">
+                      <span className="family-role">Daughter of</span>{" "}
+                      <span className="family-names">{content.secondParentOne}<br />and {content.secondParentTwo}</span>
+                    </p>
                   </div>
                 </div>
                 <time className="story-date" dateTime={content.weddingAt.slice(0, 10)}>{shortDate.format(new Date(eventDate("wedding")))}</time>
@@ -108,18 +117,40 @@ export default async function WeddingPage() {
 
         <section id="details" aria-labelledby="schedule-heading">
           <header className="schedule-intro">
+            <p className="chapter-kicker">The celebrations</p>
             <h2 id="schedule-heading">Wedding schedule</h2>
             <nav aria-label="Ceremonies">
+              <a href="#tilak">{content.tilakName}</a>
               <a href="#haldi">{content.haldiName}</a>
               <a href="#mehndi">{content.mehndiName}</a>
               <a href="#wedding">{content.weddingName}</a>
             </nav>
           </header>
-          <article className="photo-scene event-scene haldi-scene" id="haldi" aria-labelledby="haldi-heading">
+          <article className="photo-scene event-scene tilak-scene" id="tilak" aria-labelledby="tilak-heading">
             <div className="photo-stage">
-              <img className="scene-photo" src="/assets/meadow/haldi-yellow.webp" width="1600" height="900" alt="" loading="lazy" decoding="async" />
+              <div className="ceremony-art">
+                <img className="scene-photo" src="/assets/meadow/tilak-hero-ceremony.webp" width="1440" height="960" alt="A family member applies tilak to the groom beside the bride in a meadow of pink and white flowers" loading="lazy" decoding="async" />
+                <div className="ceremony-petals" aria-hidden="true"><i /><i /><i /></div>
+              </div>
               <div className="scene-copy content-width">
                 <div className="event-body">
+                  <p className="chapter-kicker"><span aria-hidden="true">✦</span> Ceremony 01</p>
+                  <h2 id="tilak-heading">{content.tilakName}</h2>
+                  <p className="event-date"><time dateTime={content.tilakDate}>{longDate.format(new Date(content.tilakDate + "T12:00:00+05:30"))}</time></p>
+                  <p className="event-venue">{content.tilakVenue}</p>
+                  <p>{content.tilakDetails}</p>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article className="photo-scene event-scene haldi-scene" id="haldi" aria-labelledby="haldi-heading">
+            <div className="photo-stage">
+              <div className="ceremony-art">
+                <img className="scene-photo" src="/assets/meadow/haldi-yellow.webp" width="1600" height="900" alt="" loading="lazy" decoding="async" />
+              </div>
+              <div className="scene-copy content-width">
+                <div className="event-body">
+                  <p className="chapter-kicker"><span aria-hidden="true">✦</span> Ceremony 02</p>
                   <h2 id="haldi-heading">{content.haldiName}</h2>
                   <p className="event-date"><time dateTime={eventDate("haldi")}>{longDate.format(new Date(eventDate("haldi")))}</time> · {eventTime("haldi")} IST</p>
                   <p className="event-venue">{content.haldiVenue}</p>
@@ -130,12 +161,15 @@ export default async function WeddingPage() {
           </article>
           <article className="photo-scene event-scene mehndi-scene" id="mehndi" aria-labelledby="mehndi-heading">
             <div className="photo-stage">
-              <picture className="scene-photo">
-                <source media="(max-aspect-ratio: 4/5)" srcSet="/assets/meadow/mehndi-hands-portrait.webp" width="900" height="1600" />
-                <img src="/assets/meadow/mehndi-hands.webp" width="1600" height="900" alt="Left and right hands decorated with mehndi, resting beside green flowers and a dholak" loading="lazy" decoding="async" />
-              </picture>
+              <div className="ceremony-art">
+                <picture className="scene-photo">
+                  <source media="(max-aspect-ratio: 4/5)" srcSet="/assets/meadow/mehndi-hands-portrait.webp" width="900" height="1600" />
+                  <img src="/assets/meadow/mehndi-hands.webp" width="1600" height="900" alt="Left and right hands decorated with mehndi, resting beside green flowers and a dholak" loading="lazy" decoding="async" />
+                </picture>
+              </div>
               <div className="scene-copy content-width">
                 <div className="event-body">
+                  <p className="chapter-kicker"><span aria-hidden="true">✦</span> Ceremony 03</p>
                   <h2 id="mehndi-heading">{content.mehndiName}</h2>
                   <p className="event-date"><time dateTime={eventDate("mehndi")}>{longDate.format(new Date(eventDate("mehndi")))}</time> · {eventTime("mehndi")} IST</p>
                   <p className="event-venue">{content.mehndiVenue}</p>
@@ -146,9 +180,12 @@ export default async function WeddingPage() {
           </article>
           <article className="photo-scene event-scene wedding-scene" id="wedding" aria-labelledby="wedding-heading">
             <div className="photo-stage">
-              <img className="scene-photo" src="/assets/meadow/wedding-roses.webp" width="1600" height="900" alt="" loading="lazy" decoding="async" />
+              <div className="ceremony-art">
+                <img className="scene-photo" src="/assets/meadow/wedding-roses.webp" width="1600" height="900" alt="" loading="lazy" decoding="async" />
+              </div>
               <div className="scene-copy content-width">
                 <div className="event-body">
+                  <p className="chapter-kicker"><span aria-hidden="true">✦</span> Ceremony 04</p>
                   <h2 id="wedding-heading">{content.weddingName}</h2>
                   <p className="event-date"><time id="wedding-date" dateTime={eventDate("wedding")}>{longDate.format(new Date(eventDate("wedding")))}</time> · {eventTime("wedding")} IST</p>
                   <p className="event-venue">{content.weddingVenue}</p>
@@ -163,6 +200,7 @@ export default async function WeddingPage() {
           <div className="travel-layout content-width">
             <header className="travel-destination">
               <img src="/assets/meadow/kanpur-riverfront.webp" width="1200" height="800" alt="Illustration of the Ganga riverfront at sunrise" loading="lazy" decoding="async" />
+              <p className="chapter-kicker">The guest guide</p>
               <h2 id="travel-heading">Getting to <span>{content.city}</span></h2>
             </header>
             <div className="travel-guide">
@@ -188,7 +226,7 @@ export default async function WeddingPage() {
           </div>
         </section>
 
-        <section className="countdown" aria-labelledby="countdown-heading">
+        <section className="countdown" id="countdown" aria-labelledby="countdown-heading">
           <h2 id="countdown-heading">Counting the days</h2>
           <p className="countdown-time" hidden><strong></strong> <span></span></p>
           <p>Until the wedding on {shortDate.format(new Date(eventDate("wedding")))} at {eventTime("wedding")} IST</p>
@@ -197,78 +235,11 @@ export default async function WeddingPage() {
         <section className="rsvp" id="rsvp" aria-labelledby="rsvp-heading">
           <img className="rsvp-background" src="/assets/meadow/rsvp-namaste.webp" width="1600" height="1600" alt="Illustration of the couple and their parents greeting guests with namaste in a flower meadow" loading="lazy" decoding="async" />
           <div className="rsvp-intro">
+            <p className="chapter-kicker">Kindly reply</p>
             <h2 id="rsvp-heading">RSVP</h2>
-            <noscript><p>Please reply to your wedding invitation contact with your name, guest count and the events you’ll attend.</p></noscript>
+            <noscript><p>Please reply to your wedding invitation contact with your name and mobile number to confirm you’ll be there.</p></noscript>
           </div>
-          <form className="rsvp-form" aria-labelledby="rsvp-heading" hidden>
-            <p className="rsvp-instructions">Send your RSVP directly to the couple.</p>
-            <label htmlFor="guest-name">Your name</label>
-            <input name="guest-name" id="guest-name" autoComplete="name" maxLength="120" required />
-            <div className="rsvp-details">
-              <label>Wedding side
-                <select name="side" defaultValue="" required>
-                  <option value="" disabled>Select a side</option>
-                  <option value="Groom">Groom’s side</option>
-                  <option value="Bride">Bride’s side</option>
-                  <option value="Both">Both sides</option>
-                </select>
-              </label>
-              <label>How do you know the couple?
-                <select name="relationship" defaultValue="" required>
-                  <option value="" disabled>Select a relationship</option>
-                  {["Family", "Friend", "Colleague", "Other"].map(value => <option key={value}>{value}</option>)}
-                </select>
-              </label>
-              <label>Mobile number (required)
-                <input type="tel" name="phone" autoComplete="tel" maxLength="30" required />
-              </label>
-              <label>Email (optional)
-                <input type="email" name="email" autoComplete="email" maxLength="254" />
-              </label>
-            </div>
-            <fieldset>
-              <legend>Will you be there?</legend>
-              <label><input type="radio" name="attendance" value="yes" required /> Yes, I’ll be there</label>
-              <label><input type="radio" name="attendance" value="no" /> Sending love from afar</label>
-            </fieldset>
-            <fieldset className="attending-fields" hidden disabled>
-              <legend>Which events will you attend?</legend>
-              <label><input type="checkbox" name="event" value="haldi" defaultChecked /> {content.haldiName}</label>
-              <label><input type="checkbox" name="event" value="mehndi" defaultChecked /> {content.mehndiName}</label>
-              <label><input type="checkbox" name="event" value="wedding" defaultChecked /> {content.weddingName}</label>
-              <div className="rsvp-details">
-                <label>Adults (including you)
-                  <input type="number" name="adults" defaultValue="1" min="1" max="50" required />
-                </label>
-                <label>Children
-                  <input type="number" name="children" defaultValue="0" min="0" max="49" required />
-                </label>
-                <label>Meal preference
-                  <select name="food" defaultValue="" required>
-                    <option value="" disabled>Select a preference</option>
-                    <option value="Vegetarian">Vegetarian</option>
-                    <option value="Non-Veg">Non-vegetarian</option>
-                    <option>Jain</option>
-                    <option>Vegan</option>
-                    <option>Other</option>
-                  </select>
-                </label>
-                <label>Do you need accommodation?
-                  <select name="stay" defaultValue="" required>
-                    <option value="" disabled>Select an option</option>
-                    <option value="No need of stay">No, I’m all set</option>
-                    <option>Hotel</option>
-                    <option>Home Stay</option>
-                  </select>
-                </label>
-              </div>
-              <label>Dietary or accessibility requests (optional)
-                <textarea name="requirements" rows="2" maxLength="500" />
-              </label>
-            </fieldset>
-            <button className="primary-button" type="submit">Send RSVP</button>
-            <p className="rsvp-status" role="status"></p>
-          </form>
+          <RsvpForm firstName={content.firstName} secondName={content.secondName} />
         </section>
       </main>
       <footer className="footer">
@@ -280,8 +251,12 @@ export default async function WeddingPage() {
         <span className="music-icon" aria-hidden="true">♪</span>
         <span className="music-label" aria-hidden="true">Play music</span>
       </button>
-      <Script src="/wedding.js?v=15" strategy="afterInteractive" />
-      <Script src="/guest-guide.js" strategy="afterInteractive" />
+      <Script src="/wedding.js?v=17" strategy="afterInteractive" />
+      <Script src="/guest-guide.js?v=2" strategy="afterInteractive" />
     </>
   );
+}
+
+function MandapLayers() {
+  return <div className="mandap-layers" aria-hidden="true"><i /><i /><i /></div>;
 }

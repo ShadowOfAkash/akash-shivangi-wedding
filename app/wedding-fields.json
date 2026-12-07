@@ -6,7 +6,7 @@
     },
     "siteDescription": {
       "label": "Search description",
-      "default": "Join Akash Tiwari and Shivangi Mishra for Haldi, Mehendi, and their wedding in Kanpur, 23–25 January 2027."
+      "default": "Join Akash Tiwari and Shivangi Mishra for Tilak, Haldi, Mehndi, and their wedding, 21–25 January 2027."
     },
     "firstName": {
       "label": "Groom’s first name",
@@ -53,6 +53,24 @@
     "secondParentTwo": {
       "label": "Second parent of second partner",
       "default": "Smt. Krishna Devi Mishra"
+    }
+  },
+  "Tilak": {
+    "tilakName": {
+      "label": "Event name",
+      "default": "Tilak Ceremony"
+    },
+    "tilakDate": {
+      "label": "Event date",
+      "default": "2027-01-21"
+    },
+    "tilakVenue": {
+      "label": "Venue",
+      "default": "Mahkaleshswer Society, Mandhana, Kanpur"
+    },
+    "tilakDetails": {
+      "label": "Description",
+      "default": "Tilak, sweets and blessings as our families come together."
     }
   },
   "Haldi": {

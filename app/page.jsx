@@ -48,7 +48,7 @@ export default async function WeddingPage() {
     <>
       <a className="skip-link" href="#details">Skip to wedding details</a>
       <header className="masthead">
-        <a className="monogram" href="#top" aria-label="Akash and Shivangi, back to the invitation">
+        <a className="monogram" href="/" data-invitation-home aria-label="Akash and Shivangi, back to the invitation">
           <WeddingMonogram className="masthead-monogram" />
         </a>
         <span className="masthead-ganesh" role="img" aria-label="Ganesh Ji" />
@@ -261,6 +261,13 @@ export default async function WeddingPage() {
             <p className="countdown-celebrate" hidden={weddingRemaining > 0}>Our wedding day is here</p>
             <CeremonyOrnament kind="tilak" />
             <p className="countdown-date"><time dateTime={content.weddingAt.slice(0, 10)}>{shortDate.format(new Date(eventDate("wedding")))}</time></p>
+            <a className="countdown-calendar" href="/wedding.ics">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3.5" y="5.5" width="17" height="15" rx="3" />
+                <path d="M7.5 3.5v4m9-4v4M3.5 10.5h17M12 13.5v4m-2-2h4" />
+              </svg>
+              Add to Calendar
+            </a>
             <span className="countdown-glints" aria-hidden="true"><i /><i /><i /></span>
           </div>
         </section>
@@ -273,18 +280,21 @@ export default async function WeddingPage() {
             <noscript><p>Please reply to your wedding invitation contact with your name and mobile number to confirm you’ll be there.</p></noscript>
           </div>
           <RsvpForm firstName={content.firstName} secondName={content.secondName} />
+          <div className="rsvp-end">
+            <a className="back-to-top" href="/" data-invitation-home aria-label="Back to top">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m6.5 12 5.5-5.5 5.5 5.5M12 7v11" />
+              </svg>
+            </a>
+          </div>
         </section>
       </main>
-      <footer className="footer">
-        <p>{content.firstFullName} and {content.secondFullName}</p>
-        <a href="#top">Back to the invitation</a>
-      </footer>
       <audio id="wedding-music" src="https://akashsonali.vercel.app/music.mp3" preload="none" loop></audio>
       <button className="music-toggle" type="button" aria-label="Play music" hidden>
         <span className="music-icon" aria-hidden="true">♪</span>
         <span className="music-label" aria-hidden="true">Play music</span>
       </button>
-      <Script src="/wedding.js?v=31" strategy="afterInteractive" />
+      <Script src="/wedding.js?v=33" strategy="afterInteractive" />
       <Script src="/guest-guide.js?v=3" strategy="afterInteractive" />
     </>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import WeddingMonogram from "./wedding-monogram";
 
 const counterTime = 1100;
@@ -47,11 +47,27 @@ function OpeningSequence() {
     return () => cancelAnimationFrame(frame);
   }, [phase]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (phase !== "done") return;
     document.getElementById("invitation-page").inert = false;
+    const root = document.documentElement;
     const target = document.getElementById(window.location.hash.slice(1));
-    target?.scrollIntoView({ behavior: "instant" });
+    if (target) {
+      target.scrollIntoView({ behavior: "instant" });
+      return;
+    }
+    // Start at the hero before re-enabling snap. Otherwise the internal flight
+    // point can become the initial snap target while the loader is removed.
+    root.setAttribute("data-opening-at-hero", "");
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    const frame = requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      root.removeAttribute("data-opening-at-hero");
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      root.removeAttribute("data-opening-at-hero");
+    };
   }, [phase]);
 
   if (phase === "done") return null;

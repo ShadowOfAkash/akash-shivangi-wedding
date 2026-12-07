@@ -266,6 +266,58 @@ window.addEventListener("resize", scheduleRender);
 window.visualViewport?.addEventListener("resize", scheduleRender);
 updateMotionPreference();
 
+let homeSnapFrame = 0;
+function returnToInvitation() {
+  const root = document.documentElement;
+  const cleanUrl = location.pathname;
+  if (location.search || location.hash) history.replaceState(history.state, "", cleanUrl);
+  root.setAttribute("data-returning-home", "");
+  window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  cancelAnimationFrame(homeSnapFrame);
+  homeSnapFrame = requestAnimationFrame(() => {
+    // Commit the scroll at the top before scroll-snap is turned back on.
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    homeSnapFrame = requestAnimationFrame(() => {
+      root.removeAttribute("data-returning-home");
+      scheduleRender();
+    });
+  });
+}
+
+for (const link of document.querySelectorAll("[data-invitation-home]")) {
+  link.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    try {
+      returnToInvitation();
+      event.preventDefault();
+    } catch {
+      // The real home URL still works if the browser denies a history update.
+    }
+  });
+}
+
+// Scroll directly to the invitation's next beat. A native fragment jump can
+// fight the mobile snap points and move the page again when the cue loses focus.
+cue.addEventListener("click", (event) => {
+  if (event.defaultPrevented || event.button !== 0 ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const target = document.getElementById("flight");
+  if (!target) return;
+  try {
+    if (location.hash !== cue.hash) history.pushState(history.state, "", cue.hash);
+  } catch {
+    return; // Keep the native anchor as a fallback.
+  }
+  event.preventDefault();
+  target.scrollIntoView({ block: "start", behavior: motionPreference.matches ? "instant" : "smooth" });
+});
+
+// Previously shared #top links still return to the hero, without keeping the suffix.
+if (location.hash === "#top") {
+  try { returnToInvitation(); } catch {}
+}
+
 const weddingMusic = document.querySelector("#wedding-music");
 const musicToggle = document.querySelector(".music-toggle");
 const musicIcon = musicToggle.querySelector(".music-icon");

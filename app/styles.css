@@ -263,7 +263,7 @@ a { color: inherit; }
   .has-scroll-journey .invitation-word { background: none; color: CanvasText; -webkit-text-stroke: 0; }
 }
 
-.eyebrow, .scroll-cue, dt, .footer {
+.eyebrow, .scroll-cue, dt {
   font-size: .875rem;
   font-weight: 600;
   letter-spacing: .13em;
@@ -634,9 +634,11 @@ html:not(.has-scroll-journey) .story-date {
 .rsvp {
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
   min-height: calc(100svh - var(--wedding-header-clearance));
   overflow: clip;
-  padding: clamp(1.75rem, 5svh, 4.5rem) 1rem 2.5rem;
+  padding: clamp(1.75rem, 5svh, 4.5rem) 1rem max(1.1rem, env(safe-area-inset-bottom));
   text-align: center;
   background: #d5d4f2;
 }
@@ -696,9 +698,30 @@ form.rsvp-form { gap: 1rem; grid-template-columns: minmax(0, 1fr); }
 .rsvp-status:empty { display: none; }
 
 
-.footer { padding: 1.35rem 1.25rem; text-align: center; background: var(--ink); color: var(--card); }
-.footer p { margin: 0 0 .55rem; }
-.footer a { text-underline-offset: .28em; text-transform: none; letter-spacing: normal; }
+.rsvp-end {
+  margin-top: auto;
+  padding-top: clamp(1.5rem, 4svh, 2.25rem);
+}
+.back-to-top {
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #fff3edd1;
+  border-radius: 50%;
+  color: #5b353d;
+  background: #faece3eb;
+  box-shadow: 0 5px 18px #39213a3d;
+  transition: background .18s ease;
+}
+.back-to-top svg { width: 22px; height: 22px; }
+@media (hover: hover) {
+  .back-to-top:hover { background: #fff8f1; }
+}
+.back-to-top:active { background: #f1d9de; }
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top { transition: none; }
+}
 
 .music-toggle {
   position: fixed;
@@ -927,7 +950,7 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
 @media (max-width: 767px), (pointer: coarse) and (max-width: 960px) and (orientation: landscape) {
   html { scroll-snap-type: y mandatory; }
   html:has(.rsvp-field input:focus) { scroll-snap-type: none; }
-  .journey, .story-scene, .schedule-intro, .event-scene, .travel, .countdown, .rsvp, .footer {
+  .journey, .story-scene, .schedule-intro, .event-scene, .travel, .countdown, .rsvp {
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
@@ -965,7 +988,6 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
   .travel { min-height: calc(100svh - var(--wedding-header-clearance)); }
   .travel .content-width, .event-scene .scene-copy { width: min(calc(100% - 4rem), 72rem); }
   .rsvp { padding-inline: 2rem; }
-  .footer { scroll-snap-align: end; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mandap-layers i, .event-scene .scene-photo { transform: none; }
@@ -1049,7 +1071,7 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
   background: linear-gradient(180deg, #f7e6e441 3%, #f6dce528 48%, transparent 79%, #412a2f30);
 }
 .rsvp-background { filter: none; }
-.rsvp-intro { margin-bottom: 1.25rem; }
+.rsvp-intro { margin-bottom: clamp(2rem, 4.5svh, 3rem); }
 .rsvp-intro h2 { text-shadow: 0 1px 12px #fbeaf5a6; }
 .rsvp-form {
   width: min(100%, 29rem);
@@ -1073,7 +1095,6 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
 .rsvp-form .rsvp-instructions, .rsvp-form .rsvp-status { color: #503942; }
 .primary-button { justify-self: stretch; min-height: 48px; border-color: var(--stationery-rose); }
 .primary-button:disabled { opacity: .72; cursor: default; }
-.footer { background: #3b2b2c; padding-block: 2rem; }
 .music-toggle { min-height: 44px; min-width: 44px; }
 
 @media (max-width: 767px) {
@@ -1459,6 +1480,31 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
 }
 .countdown .ceremony-ornament { margin: .82rem auto .56rem; }
 .countdown .countdown-date { font: 500 clamp(.97rem, 2.5vw, 1.22rem)/1.35 var(--reading-serif); letter-spacing: .035em; margin: 0; }
+.countdown-calendar {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: .52rem;
+  margin-top: .9rem;
+  padding: .55rem 1.05rem;
+  border: 1px solid #ad76858c;
+  border-radius: 999px;
+  color: var(--title-ink);
+  background: #fff4edc9;
+  font: 600 .9rem/1 var(--ui-font);
+  text-decoration: none;
+  transition: background .18s ease, transform .15s ease;
+}
+.countdown-calendar svg { width: 1.12rem; height: 1.12rem; }
+@media (hover: hover) {
+  .countdown-calendar:hover { background: #fff7f1f0; }
+}
+.countdown-calendar:active { transform: scale(.97); background: #f3dce5; }
+@media (prefers-reduced-motion: reduce) {
+  .countdown-calendar { transition: none; }
+  .countdown-calendar:active { transform: none; }
+}
 .countdown-celebrate { font: 400 clamp(1.7rem, 5vw, 2.8rem)/1.2 var(--serif); margin: .8rem 0 0; }
 .countdown-glints { position: absolute; inset: 0; pointer-events: none; }
 .countdown-glints i {
@@ -1614,3 +1660,7 @@ h1 { font-size: clamp(3.5rem, min(9vw, 11svh), 8rem); }
   .schedule-intro .schedule-link { padding-block: .35rem; }
   .schedule-event-name { font-size: 1.68rem; }
 }
+
+/* Returning home is an instant jump, not a snap to an intermediate chapter. */
+html[data-returning-home], html[data-opening-at-hero],
+html:has(.invitation-intro):not(:has(:target)) { scroll-snap-type: none; }

@@ -6,7 +6,7 @@
     },
     "siteDescription": {
       "label": "Search description",
-      "default": "Join Akash Tiwari and Shivangi Mishra for Tilak, Haldi, Mehndi, and their wedding, 21–25 January 2027."
+      "default": "Join Akash Tiwari and Shivangi Mishra for Tilak, Haldi, Mehndi, and their wedding, 20–25 January 2027."
     },
     "firstName": {
       "label": "Groom’s first name",
@@ -62,7 +62,7 @@
     },
     "tilakAt": {
       "label": "Date and time (IST)",
-      "default": "2027-01-21T18:00"
+      "default": "2027-01-20T18:00"
     },
     "tilakVenue": {
       "label": "Venue",

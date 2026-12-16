@@ -42,13 +42,13 @@ export default function RsvpForm({ firstName, secondName }) {
       });
       const data = await result.json();
       if (!result.ok || data.success !== true) {
-        setError(data.error || "Your RSVP could not be confirmed. Please try again.");
+        setError(data.error || "We couldn’t confirm your attendance. Please try again.");
         setStatus("idle");
         return;
       }
       setStatus("sent");
     } catch {
-      setError("We couldn’t confirm your RSVP. Please try again.");
+      setError("We couldn’t confirm your attendance. Please try again.");
       setStatus("idle");
     }
   }
@@ -58,7 +58,7 @@ export default function RsvpForm({ firstName, secondName }) {
       <div className="rsvp-form rsvp-thanks">
         <div className="rsvp-fireworks" aria-hidden="true"><i /><i /><i /></div>
         <h3 ref={thankYou} tabIndex={-1}>Thank you, {name.trim()}!</h3>
-        <p>Your RSVP is confirmed. We can’t wait to celebrate with you.</p>
+        <p>Your attendance is confirmed. We can’t wait to celebrate with you.</p>
         <p className="rsvp-signature">With love, {firstName} &amp; {secondName}</p>
       </div>
     );
@@ -86,7 +86,7 @@ export default function RsvpForm({ firstName, secondName }) {
           }} />
       </div>
       <button className="primary-button" type="submit" disabled={status === "sending"}>
-        {status === "sending" ? "Sending…" : "Send RSVP"}
+        {status === "sending" ? "Sending…" : "Confirm attendance"}
       </button>
       <p className="rsvp-status" role="status">{error}</p>
     </form>

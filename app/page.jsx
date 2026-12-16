@@ -52,7 +52,7 @@ export default async function WeddingPage() {
           <WeddingMonogram className="masthead-monogram" />
         </a>
         <span className="masthead-ganesh" role="img" aria-label="Ganesh Ji" />
-        <a className="header-rsvp" href="#rsvp">Confirm attendance</a>
+        <a className="header-rsvp" href="#rsvp">Confirm Attendance</a>
       </header>
       <main id="top">
         <section className="journey" aria-labelledby="couple">

@@ -19,7 +19,7 @@ export async function generateMetadata() {
   const canonicalUrl = "https://akashwedsshivangi.in/";
   const title = `${content.firstName} & ${content.secondName} | Wedding Invitation`;
   const weddingDate = shortDate.format(new Date(content.weddingAt + ":00+05:30"));
-  const description = `Join us for our wedding on ${weddingDate} in ${content.city}. Explore the celebrations and RSVP.`;
+  const description = `Join us for our wedding on ${weddingDate} in ${content.city}. Explore the celebrations and confirm your attendance.`;
   const image = {
     url: new URL("/assets/akash-shivangi-wedding-share.jpg", canonicalUrl).href,
     width: 1200,
@@ -52,7 +52,7 @@ export default async function WeddingPage() {
           <WeddingMonogram className="masthead-monogram" />
         </a>
         <span className="masthead-ganesh" role="img" aria-label="Ganesh Ji" />
-        <a className="header-rsvp" href="#rsvp">RSVP</a>
+        <a className="header-rsvp" href="#rsvp">Confirm attendance</a>
       </header>
       <main id="top">
         <section className="journey" aria-labelledby="couple">
@@ -277,7 +277,7 @@ export default async function WeddingPage() {
           <img className="rsvp-background" src="/assets/meadow/rsvp-namaste.webp" width="1600" height="1600" alt="Illustration of the couple and their parents greeting guests with namaste in a flower meadow" loading="lazy" decoding="async" />
           <div className="rsvp-intro">
             <p className="chapter-kicker">Kindly reply</p>
-            <h2 id="rsvp-heading">RSVP</h2>
+            <h2 id="rsvp-heading">Will you be joining us?</h2>
             <noscript><p>Please reply to your wedding invitation contact with your name and mobile number to confirm you’ll be there.</p></noscript>
           </div>
           <RsvpForm firstName={content.firstName} secondName={content.secondName} />

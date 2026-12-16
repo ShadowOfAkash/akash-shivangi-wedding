@@ -86,7 +86,7 @@ export default function RsvpForm({ firstName, secondName }) {
           }} />
       </div>
       <button className="primary-button" type="submit" disabled={status === "sending"}>
-        {status === "sending" ? "Sending…" : "Confirm attendance"}
+        {status === "sending" ? "Sending…" : "Confirm Attendance"}
       </button>
       <p className="rsvp-status" role="status">{error}</p>
     </form>
